@@ -64,7 +64,7 @@
 | Fire | Space | F | H | RT |
 | Boost | Left Shift | G | ; | A |
 | Abilities | n/a | Z / X / C | B / N / M | X / Y / B |
-| Pause | Esc | Esc | Esc | Start |
+| Pause | P or Esc | P or Esc | P or Esc | Start |
 
 ---
 
@@ -158,6 +158,10 @@ SETUP_GUIDE.md      scene hierarchies, lighting, palette, testing checklist
 Full per-script documentation is in [SCRIPTS_README.md](SCRIPTS_README.md). Scene setup details are in [SETUP_GUIDE.md](SETUP_GUIDE.md).
 
 ---
+
+## Play in the browser
+
+A WebGL build for CrazyGames is made with **Tools > OutDrift > Build WebGL (browser)**. Store covers, preview videos and the full submission guide are in [CrazyGames/](CrazyGames/SUBMISSION.md).
 
 ## Roadmap
 - Options menu (volume, fullscreen, screen shake)

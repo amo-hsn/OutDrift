@@ -39,6 +39,12 @@ public class MenuController : MonoBehaviour
     {
         Time.timeScale = 1f;
         AudioManager.PlayMusic(Music.Menu);
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // In a browser there is nothing to quit to: hide the Quit button (web portals expect this).
+        if (mainPanel != null)
+            foreach (Transform t in mainPanel.GetComponentsInChildren<Transform>(true))
+                if (t.name == "Quit Button") t.gameObject.SetActive(false);
+#endif
         ShowMain();
     }
 
@@ -48,7 +54,8 @@ public class MenuController : MonoBehaviour
         if (crystalBankText != null) crystalBankText.text = "CRYSTALS  " + SaveData.Crystals.ToString("N0");
 
         // Esc / Backspace / gamepad B returns to the main panel.
-        bool back = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame;
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        bool back = kb != null && (kb.escapeKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame);
         if (UnityEngine.InputSystem.Gamepad.current != null && UnityEngine.InputSystem.Gamepad.current.buttonEast.wasPressedThisFrame) back = true;
         if (back && (mainPanel == null || !mainPanel.activeSelf)) ShowMain();
     }

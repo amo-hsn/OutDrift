@@ -17,7 +17,7 @@ Each script below lists:
 
 You normally don't wire anything by hand. **Tools > OutDrift > Build Everything** creates every material, prefab and scene with all slots filled. This reference tells you what the builder did, so you can change it, explain it, or rebuild a piece by hand.
 
-There are 48 scripts: 43 gameplay scripts and 5 editor tools. There is also one shader, `Shaders/Crystal.shader`.
+There are 49 scripts: 43 gameplay scripts and 6 editor tools. There is also one shader, `Shaders/Crystal.shader`.
 
 ---
 
@@ -53,7 +53,7 @@ There are 48 scripts: 43 gameplay scripts and 5 editor tools. There is also one 
 | Fire | Space | F | H | RT |
 | Boost / dash | Left Shift | G | ; | A |
 | Ability 1 / 2 / 3 | (not used) | Z / X / C | B / N / M | X / Y / B |
-| Pause | Esc or the button in the top right | Esc | Esc | Start |
+| Pause | P or Esc, or the button in the top right | P or Esc | P or Esc | Start |
 
 There is no block. The first gamepad goes to Player 2 and the second to Player 1.
 In Endless Run, the keyboard and any gamepad control the ship.
@@ -262,6 +262,7 @@ In Endless Run, the keyboard and any gamepad control the ship.
 
 ### WaveDirector.cs
 - **Purpose:** runs the Endless Run like a classic shooter: enemy wave → short breather → designed obstacle layout → next wave. Every 5th wave is the boss.
+  - **Free pickups:** every 9-15 s a power-up or repair kit floats in safe open space (often with a short crystal trail), so it can be grabbed without killing enemies; repair kits are likelier below half health.
   - **Waves 1 to 9:**
     Waves arrive in stages, and a wave ends only when every enemy in it is gone. At most 7 enemies fight at once; later groups wait for room.
     1. two drone groups
@@ -444,6 +445,9 @@ In Endless Run, the keyboard and any gamepad control the ship.
 - Builds materials (the palette, the Crystal Glass shader material and the power-pod cores), model imports, every prefab, and the Duel Ship data.
 - Removes version 1 assets that are no longer used: old ships, the fuel and ammo pickups, ship select, zones and the hangar.
 - Menu: **Tools > OutDrift > Build Everything**.
+
+### OutDriftWebBuild.cs
+- **Tools > OutDrift > Build WebGL (browser)**: builds the browser version into `Builds/WebGL` with the OutDrift page template (fills the frame, relative paths, loading bar, Space and arrows never scroll the page), Brotli compression with the decompression fallback, and IL2CPP optimised for size. Needs the WebGL Build Support module.
 
 ### StartFromMainMenu.cs
 - Makes Play in the editor always start from the Main Menu, whichever scene is open; Unity returns to your scene when you stop. Toggle with **Tools > OutDrift > Play From Main Menu**.

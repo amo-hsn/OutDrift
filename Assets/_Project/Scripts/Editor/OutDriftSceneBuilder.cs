@@ -665,7 +665,7 @@ public static partial class OutDriftBuilder
             "<b>W A S D</b>   fly up, down, left, right\n" +
             "<b>Space</b>   fire\n" +
             "<b>Left Shift</b>   boost  (fly faster)\n" +
-            "<b>Esc</b>   pause  (or the button, top right)\n\n" +
+            "<b>P / Esc</b>   pause  (or the button, top right)\n\n" +
             "<color=#A9B4D0>Collect crystals in open space. Shoot enemies to make them drop power-ups: " +
             "Fire Rate, Spread, Shield, Power Shot, Laser and Health.</color>";
         string p1 =
@@ -744,6 +744,8 @@ public static partial class OutDriftBuilder
         Set(waves, "crystalClusterPrefab", P("Crystal Cluster"));
         Set(waves, "rewardPowerUps", new Object[] { P("Power Fire Rate"), P("Power Spread"), P("Power Shield"),
                                                     P("Power Shot"), P("Power Laser"), P("Repair Kit") });
+        Set(waves, "scatteredPickups", new Object[] { P("Power Fire Rate"), P("Power Spread"), P("Power Shield"),
+                                                      P("Power Shot"), P("Power Laser"), P("Repair Kit"), P("Repair Kit") });
         Set(waves, "crystalRockPrefab", P("Crystal Rock"));
         Set(waves, "spaceRockPrefabs", new Object[] { P("Space Rock") });
 

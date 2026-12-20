@@ -19,6 +19,8 @@ using UnityEngine;
 //          Meteor Shower and Crystal Canyon. Crystals are collected in safe,
 //          open space: short trails and clusters are scattered through the lane
 //          (never inside a layout and never near an obstacle, meteor or enemy).
+//          Power-ups and repair kits also float in safe open space every
+//          9-15 s, so they can be grabbed without killing anything.
 //          Meanwhile meteors drift through the lane and crystal rocks float
 //          past outside it as scenery.
 // ATTACH TO: Managers > Wave Director (EndlessRun).
@@ -63,6 +65,12 @@ public class WaveDirector : MonoBehaviour
     [Tooltip("Crystals are only placed where nothing harmful is within this distance.")]
     [SerializeField] private float safeRadius = 7f;
 
+    [Header("Scattered power-ups (free to grab)")]
+    [Tooltip("Power-ups and repair kits that float in open, safe space, so the player can grab them without killing enemies.")]
+    [SerializeField] private GameObject[] scatteredPickups = new GameObject[0];
+    [Tooltip("Seconds between scattered power-ups (random between x and y).")]
+    [SerializeField] private Vector2 pickupInterval = new Vector2(9f, 15f);
+
     [Header("Scenery (outside the flight box)")]
     [SerializeField] private GameObject crystalRockPrefab;
     [SerializeField] private GameObject[] spaceRockPrefabs = new GameObject[0];
@@ -94,7 +102,7 @@ public class WaveDirector : MonoBehaviour
     private int layoutCursor;
     private int bossCount;
     private bool bossDone;
-    private float nextMeteor, nextScenery, nextSmallRock, nextCrystals;
+    private float nextMeteor, nextScenery, nextSmallRock, nextCrystals, nextPickup;
     private int hazardMask;
 
     private Vector2 Box => player != null ? player.BoxHalfSize : new Vector2(12f, 7f);
@@ -115,6 +123,7 @@ public class WaveDirector : MonoBehaviour
         Running = true;
         nextMeteor = Time.time + 3f;
         nextCrystals = Time.time + 1f;
+        nextPickup = Time.time + Rand(5f, 8f);
         StartCoroutine(RunLoop());
     }
 
@@ -144,6 +153,11 @@ public class WaveDirector : MonoBehaviour
         {
             nextCrystals = Time.time + Rand(crystalInterval.x, crystalInterval.y);
             ScatterCrystals();
+        }
+        if (Running && !InLayout && Time.time >= nextPickup)
+        {
+            nextPickup = Time.time + Rand(pickupInterval.x, pickupInterval.y);
+            ScatterPickup();
         }
         if (Running && Time.time >= nextMeteor)
         {
@@ -494,6 +508,27 @@ public class WaveDirector : MonoBehaviour
                 ObjectPool.Get(crystalClusterPrefab, (start + end) * 0.5f, Quaternion.identity);
             else
                 CrystalLine(start, end, UnityEngine.Random.Range(4, 7));
+            return;
+        }
+    }
+
+    /// <summary>A power-up or repair kit floating in open lane space, away from anything harmful,
+    /// usually with a short crystal trail leading to it. Repair kits come more often when health is low.</summary>
+    void ScatterPickup()
+    {
+        if (scatteredPickups.Length == 0) return;
+        GameObject prefab = scatteredPickups[UnityEngine.Random.Range(0, scatteredPickups.Length)];
+        Health h = player != null ? player.GetComponent<Health>() : null;
+        if (h != null && h.Fraction < 0.5f && UnityEngine.Random.value < 0.5f)
+            foreach (GameObject p in scatteredPickups) if (p != null && p.name.Contains("Repair")) prefab = p;
+        if (prefab == null) return;
+        for (int attempt = 0; attempt < 8; attempt++)
+        {
+            Vector3 at = new Vector3(Rand(-Box.x * 0.8f, Box.x * 0.8f), BoxY + Rand(-Box.y * 0.7f, Box.y * 0.7f), spawnZ);
+            if (Physics.CheckCapsule(at - Vector3.forward * 20f, at + Vector3.forward * 20f, safeRadius, hazardMask,
+                                     QueryTriggerInteraction.Collide)) continue;
+            ObjectPool.Get(prefab, at, Quaternion.identity);
+            if (UnityEngine.Random.value < 0.6f) CrystalLine(at - new Vector3(0f, 0f, 30f), at - new Vector3(0f, 0f, 10f), 4);
             return;
         }
     }

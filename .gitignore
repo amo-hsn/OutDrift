@@ -41,3 +41,6 @@ Thumbs.db
 
 # Blender backups
 *.blend1
+
+# Browser / player builds
+/[Bb]uilds/

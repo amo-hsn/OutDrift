@@ -1,0 +1,61 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEngine;
+
+// =============================================================
+// OutDriftWebBuild (Editor only)
+// PURPOSE: Builds the browser (WebGL) version of OutDrift for web portals
+//          such as CrazyGames, with the right settings in one click:
+//            - the OutDrift page template (fills the frame, relative paths,
+//              loading bar, Space and arrows never scroll the page)
+//            - Brotli compression with the decompression fallback, so it
+//              runs on any host
+//            - smaller code (IL2CPP optimised for size)
+//          Output: Builds/WebGL (upload ALL files in that folder).
+//          Menu: Tools > OutDrift > Build WebGL (browser).
+//          Batch: Unity -batchmode -projectPath . -executeMethod OutDriftWebBuild.BatchBuild -quit
+// ATTACH TO: nothing (editor menu). Needs the WebGL Build Support module.
+// =============================================================
+public static class OutDriftWebBuild
+{
+    const string OutDir = "Builds/WebGL";
+
+    [MenuItem("Tools/OutDrift/Build WebGL (browser)")]
+    public static void Build()
+    {
+        PlayerSettings.WebGL.template = "PROJECT:OutDrift";
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
+        PlayerSettings.WebGL.decompressionFallback = true;
+        PlayerSettings.WebGL.dataCaching = true;
+        PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.None;
+        PlayerSettings.WebGL.nameFilesAsHashes = false;
+        PlayerSettings.runInBackground = false;
+        PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL, Il2CppCodeGeneration.OptimizeSize);
+        PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Low);
+        PlayerSettings.stripEngineCode = true;
+
+        string[] scenes =
+        {
+            "Assets/_Project/Scenes/MainMenu.unity",
+            "Assets/_Project/Scenes/EndlessRun.unity",
+            "Assets/_Project/Scenes/VersusArena.unity",
+        };
+        if (Directory.Exists(OutDir)) Directory.Delete(OutDir, true);
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        {
+            scenes = scenes, locationPathName = OutDir, target = BuildTarget.WebGL, options = BuildOptions.None,
+        });
+        long total = 0;
+        int files = 0;
+        if (Directory.Exists(OutDir))
+            foreach (string f in Directory.GetFiles(OutDir, "*", SearchOption.AllDirectories)) { total += new FileInfo(f).Length; files++; }
+        Debug.Log($"OutDrift WebGL: {report.summary.result}, {files} files, {total / 1048576f:0.0} MB in {OutDir}");
+    }
+
+    public static void BatchBuild()
+    {
+        Build();
+        EditorApplication.Exit(0);
+    }
+}

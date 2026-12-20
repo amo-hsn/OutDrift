@@ -144,7 +144,9 @@ public class PlayerInputReader : MonoBehaviour
         ability2.AddBinding("<Keyboard>/x");
         ultimate.AddBinding("<Keyboard>/c");
         pause.AddBinding("<Keyboard>/escape");
+        pause.AddBinding("<Keyboard>/p");           // browsers use Esc to leave fullscreen, so P pauses too
         back.AddBinding("<Keyboard>/escape");
+        back.AddBinding("<Keyboard>/backspace");
     }
 
     // Player 2: I J K L move, ; boost, H fire, U / O up / down,
@@ -162,6 +164,7 @@ public class PlayerInputReader : MonoBehaviour
         ability2.AddBinding("<Keyboard>/n");
         ultimate.AddBinding("<Keyboard>/m");
         pause.AddBinding("<Keyboard>/escape");
+        pause.AddBinding("<Keyboard>/p");
         back.AddBinding("<Keyboard>/backspace");
     }
 

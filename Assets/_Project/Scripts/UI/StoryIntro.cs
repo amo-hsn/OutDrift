@@ -15,7 +15,7 @@ using UnityEngine.UI;
 //          lines slide up and fade. "TRANSMISSION IN PROGRESS..." labels and
 //          sound-wave bars frame the screen and move while text is typing.
 //          Controls: SPACE (or gamepad A) finishes the line being typed, or
-//          moves on to the next line; Esc (or gamepad Start) skips the story.
+//          moves on to the next line; Esc or Backspace (or gamepad Start) skips the story.
 //          It only plays when the player chose Start on the Main Menu
 //          (MenuController sets ShowNextRun), not on Restart / Play Again.
 // ATTACH TO: UI > Story Canvas (EndlessRun).
@@ -254,7 +254,7 @@ public class StoryIntro : MonoBehaviour
 
     static bool SkipAllPressed()
     {
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) return true;
+        if (Keyboard.current != null && (Keyboard.current.escapeKey.wasPressedThisFrame || Keyboard.current.backspaceKey.wasPressedThisFrame)) return true;
         Gamepad pad = Gamepad.current;
         return pad != null && pad.startButton.wasPressedThisFrame;
     }
