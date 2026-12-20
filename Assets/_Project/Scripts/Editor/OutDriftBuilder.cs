@@ -431,7 +431,10 @@ public static partial class OutDriftBuilder
             string path = AssetDatabase.GUIDToAssetPath(guid);
             var ai = (AudioImporter)AssetImporter.GetAtPath(path);
             bool music = path.Contains("/Music/") || path.Contains("/Ambience/");
-            ai.forceToMono = !music;
+            // Musical stings keep their stereo image; other effects are mono.
+            bool sting = System.Array.Exists(new[] { "Victory Sting", "Wave Start", "Game Over", "Round Win" },
+                                             n => path.EndsWith("/" + n + ".wav"));
+            ai.forceToMono = !music && !sting;
             AudioImporterSampleSettings s = ai.defaultSampleSettings;
             s.loadType = music ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad;
             s.compressionFormat = AudioCompressionFormat.Vorbis;

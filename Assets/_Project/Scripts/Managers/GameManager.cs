@@ -135,7 +135,7 @@ public class GameManager : MonoBehaviour
         {
             StoryIntro.ShowNextRun = false;
             CurrentState = State.Story;
-            AudioManager.PlayMusic(Music.Menu);
+            AudioManager.PlayMusic(Music.Story);
             if (hud != null) hud.SetVisible(false);
             yield return storyIntro.Play();
             if (hud != null) hud.SetVisible(true);
@@ -219,13 +219,13 @@ public class GameManager : MonoBehaviour
 
     void OnWaveStarted(int wave, bool boss)
     {
-        if (hud == null) return;
-        hud.ShowBanner(boss ? "WAVE " + wave + "  ·  " + GameInfo.BossName : "WAVE " + wave, 2.2f);
+        if (hud != null) hud.ShowBanner(boss ? "WAVE " + wave + "  ·  " + GameInfo.BossName : "WAVE " + wave, 2.2f);
         if (boss)
         {
             AudioManager.Play(Sfx.Warning);
             AudioManager.PlayMusic(Music.Boss);
         }
+        else AudioManager.Play(Sfx.WaveStart);
     }
 
     void OnBossSpawned(BossController boss)
@@ -286,6 +286,7 @@ public class GameManager : MonoBehaviour
         int wave = waves != null ? waves.Wave : 0;
         bool newBest = SaveData.RecordRun(Score, Mathf.FloorToInt(Distance), CrystalsThisRun);
         AudioManager.PlayMusic(Music.None);
+        AudioManager.Play(Sfx.GameOver);
         if (hud != null) hud.ShowResults(Mathf.FloorToInt(Distance), Score, CrystalsThisRun, wave, SaveData.BestScore, newBest);
     }
 

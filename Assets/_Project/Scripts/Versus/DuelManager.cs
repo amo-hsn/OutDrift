@@ -143,6 +143,8 @@ public class DuelManager : MonoBehaviour
         SetControls(false);
         if (pickupSpawner != null) pickupSpawner.Running = false;
         if (winner != null) winner.roundsWon++;
+        // Match point plays the bigger Victory Sting instead (AfterRoundRoutine).
+        if (winner != null && winner.roundsWon < roundsToWin) AudioManager.Play(Sfx.RoundWin);
         StartCoroutine(AfterRoundRoutine(winner));
     }
 

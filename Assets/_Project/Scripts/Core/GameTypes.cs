@@ -82,7 +82,8 @@ public enum Music
     Menu,
     Run,
     Boss,
-    Duel
+    Duel,
+    Story
 }
 
 /// <summary>Names of every sound effect. AudioManager maps each one to a clip.</summary>
@@ -107,5 +108,8 @@ public enum Sfx
     ShutterMove,
     ShutterSlam,
     Warning,
-    VictorySting
+    VictorySting,
+    WaveStart,
+    GameOver,
+    RoundWin
 }

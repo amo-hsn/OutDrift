@@ -170,7 +170,11 @@ public static partial class OutDriftBuilder
         (Sfx.CountdownBeep, "Countdown Beep", 0.7f), (Sfx.Go, "Go", 0.8f), (Sfx.UiClick, "UI Click", 0.35f),
         (Sfx.ShutterMove, "Shutter Move", 0.7f), (Sfx.ShutterSlam, "Shutter Slam", 0.8f),
         (Sfx.Warning, "Warning", 0.7f), (Sfx.VictorySting, "Victory Sting", 0.8f),
+        (Sfx.WaveStart, "Wave Start", 0.6f), (Sfx.GameOver, "Game Over", 0.8f), (Sfx.RoundWin, "Round Win", 0.75f),
     };
+
+    static bool IsSting(Sfx id) =>
+        id == Sfx.VictorySting || id == Sfx.WaveStart || id == Sfx.GameOver || id == Sfx.RoundWin;
 
     static AudioClip Clip(string folder, string name) =>
         AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/" + folder + "/" + name + ".wav");
@@ -192,11 +196,13 @@ public static partial class OutDriftBuilder
             clips.GetArrayElementAtIndex(0).objectReferenceValue = Clip("SFX", SoundTable[i].file);
             e.FindPropertyRelative("volume").floatValue = SoundTable[i].vol;
             e.FindPropertyRelative("pitchVariation").floatValue =
-                SoundTable[i].id == Sfx.CountdownBeep ? 0f : 0.06f;
+                SoundTable[i].id == Sfx.CountdownBeep || IsSting(SoundTable[i].id) ? 0f : 0.06f;
             e.FindPropertyRelative("minInterval").floatValue = 0.04f;
         }
-        var musicList = new[] { (Music.Menu, "Menu Theme"), (Music.Run, "Run Theme"), (Music.Boss, "Boss Theme"),
-                                (Music.Duel, "Duel Theme") };
+        // Volumes balance the tracks: the story bed sits low under the typing clicks.
+        var musicList = new[] { (Music.Menu, "Menu Theme", 0.5f), (Music.Run, "Run Theme", 0.42f),
+                                (Music.Boss, "Boss Theme", 0.45f), (Music.Duel, "Duel Theme", 0.42f),
+                                (Music.Story, "Story Theme", 0.35f) };
         SerializedProperty music = so.FindProperty("music");
         music.arraySize = musicList.Length;
         for (int i = 0; i < musicList.Length; i++)
@@ -204,7 +210,7 @@ public static partial class OutDriftBuilder
             SerializedProperty e = music.GetArrayElementAtIndex(i);
             e.FindPropertyRelative("id").intValue = (int)musicList[i].Item1;
             e.FindPropertyRelative("clip").objectReferenceValue = Clip("Music", musicList[i].Item2);
-            e.FindPropertyRelative("volume").floatValue = 0.45f;
+            e.FindPropertyRelative("volume").floatValue = musicList[i].Item3;
         }
         if (ambience != null) so.FindProperty("ambienceLoop").objectReferenceValue = Clip("Ambience", ambience);
         so.ApplyModifiedPropertiesWithoutUndo();

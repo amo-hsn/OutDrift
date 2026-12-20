@@ -263,18 +263,23 @@ UI
 
 ---
 
-## 10. Music brief (for producing your own tracks)
+## 10. Music and stings
 
-The four tracks in `Audio/Music` are generated placeholders. To replace them:
-- Overwrite them with your own WAV files using **the same file names**.
-- For OGG or new names, drag the clips into each scene's Audio Manager > Music list.
-- All tracks: seamless loop, stereo, 44.1 kHz, about -14 LUFS.
-
-The mood is now darker: a forgotten war zone.
-
-| Track | Mood | Tempo / key | Notes |
+| File (`Audio/Music`) | Plays during | Tempo / key | Loop |
 |---|---|---|---|
-| Menu Theme (also under the story) | Lonely, vast, a little eerie | 80 BPM, D minor / Dorian | Slow pads, distant radio-like texture, sparse piano or bell |
-| Run Theme | Driving, tense | 128 BPM, A minor | Dark synthwave: pulsing bass, side-chained pads; leave 2–5 kHz room for SFX |
-| Boss Theme | Heavy, mechanical | 140 BPM, E Phrygian | Distorted bass, industrial hits, alarm-like stabs; same key centre as Run |
-| Duel Theme | Competitive, punchy | 150 BPM (or 75 half-time), F minor | Breakbeat energy, call-and-response hook for two players |
+| Menu Theme | Main menu | 82.6 BPM, A minor | 48 bars, 2.5 s crossfade |
+| Story Theme | Story transmission | free time, drone | 86 s, 4 s crossfade |
+| Run Theme | Endless Run waves | 130.2 BPM, D minor | 72 bars |
+| Boss Theme | Flagship 2187 waves | 142.1 BPM, D minor | 72 bars |
+| Duel Theme | Multiplayer | 152.2 BPM, A minor | 80 bars |
+
+| File (`Audio/SFX`) | Plays when |
+|---|---|
+| Wave Start | A normal wave begins |
+| Victory Sting | Flagship 2187 is destroyed, or a duel match is won |
+| Round Win | A duel round is won (not match point) |
+| Game Over | The Endless Run ends |
+
+- Every loop is cut on whole bars of its measured tempo and crossfaded at the seam, so `AudioSource.loop` repeats it without a gap.
+- To replace a track, overwrite the WAV with **the same file name** and run **Tools/OutDrift/Build Everything** (music imports as streamed Vorbis, stings stay stereo).
+- Track volumes are set in the builder (`OutDriftSceneBuilder`, music list) and can be tuned on each scene's Audio Manager.
