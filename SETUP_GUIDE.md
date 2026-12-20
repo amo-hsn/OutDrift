@@ -32,7 +32,7 @@ Steps 1–3 are all you need to play.
 
 1. Project window: `Assets/_Project/Scenes/MainMenu`, then double-click it.
 2. Press **Play**. The menu buttons:
-   - **Start:** the story types itself out (any key skips it), then a 3-2-1 countdown and the Endless Run.
+   - **Start:** the story transmission types itself out (SPACE finishes a line or moves on, Esc skips), then a 3-2-1 countdown and the Endless Run.
    - **Multiplayer:** two players on one keyboard, split screen, best of 3 in the arena.
    - **Shop:** spend crystals on Health Plating, Weapon Core and Power Cells.
    - **Controls:** what every key does.

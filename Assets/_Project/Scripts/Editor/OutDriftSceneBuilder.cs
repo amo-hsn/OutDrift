@@ -34,6 +34,8 @@ public static partial class OutDriftBuilder
     static void BuildScenes()
     {
         BuildSharedSettings();
+        if (sprPanel == null) BuildUiArt();
+        MakeTitleGlow();
         string menu = BuildMainMenu();
         string run = BuildEndlessRun();
         string arena = BuildVersusArena();
@@ -374,10 +376,90 @@ public static partial class OutDriftBuilder
 
     static GameObject Panel(Transform parent, string name, Vector2 size, float alpha = 0.94f)
     {
-        Image p = Box(parent, name, Hex("0B0D1C", alpha), new Vector2(0.5f, 0.5f), Vector2.zero, size);
+        Image p = Box(parent, name, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, size);
+        if (sprPanel != null)
+        {
+            p.sprite = sprPanel;
+            p.type = Image.Type.Sliced;
+        }
+        else
+        {
+            p.color = Hex("0B0D1C", alpha);
+            Edge(p, UiEdge);
+        }
         p.raycastTarget = true;
-        Edge(p, UiEdge);
         return p.gameObject;
+    }
+
+    /// <summary>Gives a label the tech font: Orbitron for titles and buttons, Rajdhani for small labels.</summary>
+    static TMP_Text Tech(TMP_Text t, bool title)
+    {
+        TMP_FontAsset f = title ? fontTitle : fontLabel;
+        if (f == null) return t;
+        t.font = f;
+        if (title && titleGlow != null) t.fontSharedMaterial = titleGlow;
+        return t;
+    }
+
+    static Material titleGlow;
+
+    /// <summary>A soft rose glow under the Orbitron title text.</summary>
+    static void MakeTitleGlow()
+    {
+        if (fontTitle == null) return;
+        string path = Root + "/Fonts/Orbitron Glow.mat";
+        AssetDatabase.DeleteAsset(path);
+        titleGlow = new Material(fontTitle.material) { name = "Orbitron Glow" };
+        titleGlow.EnableKeyword("UNDERLAY_ON");
+        titleGlow.SetColor("_UnderlayColor", new Color(0.96f, 0.45f, 0.71f, 0.55f));
+        titleGlow.SetFloat("_UnderlaySoftness", 0.7f);
+        titleGlow.SetFloat("_UnderlayDilate", 0.4f);
+        AssetDatabase.CreateAsset(titleGlow, path);
+    }
+
+    /// <summary>Main Menu button: dark frame with cyan corner ticks; rose frame, bright label and a
+    /// pointer (line + glowing dot) on the left while selected or hovered (MenuButtonFX).</summary>
+    static Button MenuBtn(Transform parent, string label, Vector2 anchor, Vector2 pos, Vector2 size, UnityAction action,
+                          bool pointer = true, float fontSize = 34)
+    {
+        RectTransform rt = Rect(parent, label + " Button", anchor, pos, size);
+        var img = rt.gameObject.AddComponent<Image>();
+        img.sprite = sprButton;
+        img.type = Image.Type.Sliced;
+        img.color = Color.white;
+        var b = rt.gameObject.AddComponent<Button>();
+        b.transition = Selectable.Transition.None;
+        b.targetGraphic = img;
+        var t = Label(rt, "Label", label.ToUpper(), fontSize, pointer ? new Vector2(0f, 0.5f) : new Vector2(0.5f, 0.5f),
+                      pointer ? new Vector2(30f, 0f) : Vector2.zero, size - new Vector2(40f, 0f),
+                      pointer ? TextAlignmentOptions.Left : TextAlignmentOptions.Center, UiText, false);
+        Tech(t, false);
+        if (t.font == fontLabel && fontTitle != null) t.font = fontTitle;
+        t.characterSpacing = 3f;
+        t.fontStyle = FontStyles.Bold;
+        GameObject ptr = null;
+        if (pointer)
+        {
+            RectTransform pr = Rect(rt, "Pointer", new Vector2(0f, 0.5f), new Vector2(-4f, 0f), new Vector2(44f, 6f));
+            pr.pivot = new Vector2(1f, 0.5f);
+            var line = pr.gameObject.AddComponent<Image>();
+            line.sprite = sprGlowLine;
+            line.color = Rose;
+            line.raycastTarget = false;
+            Image dot = Box(pr, "Dot", Rose, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(20f, 20f));
+            dot.sprite = sprDot;
+            dot.type = Image.Type.Simple;
+            dot.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            ptr = pr.gameObject;
+        }
+        var fx = rt.gameObject.AddComponent<MenuButtonFX>();
+        Set(fx, "frame", img);
+        Set(fx, "normalSprite", sprButton);
+        Set(fx, "selectedSprite", sprButtonSel);
+        Set(fx, "label", t);
+        Set(fx, "pointer", ptr);
+        if (action != null) UnityEventTools.AddPersistentListener(b.onClick, action);
+        return b;
     }
 
     static void Flames(Transform model, string flamePrefab)
@@ -398,34 +480,37 @@ public static partial class OutDriftBuilder
         Transform managers = Group("Managers");
         Managers(managers, null);
 
-        // The player ship turns slowly on the right with a gentle hover.
+        // The player ship, large on the right at a three-quarter angle (nose toward the viewer,
+        // like the menu reference), swaying gently and hovering.
         Transform env = Group("Environment");
         var tilt = new GameObject("Menu Ship").transform;
         tilt.SetParent(env, false);
-        tilt.localPosition = new Vector3(3.6f, -0.3f, 2.5f);
-        tilt.localRotation = Quaternion.Euler(-8f, 0f, 10f);
+        tilt.localPosition = new Vector3(3.3f, -0.35f, 1.2f);
+        tilt.localRotation = Quaternion.LookRotation(new Vector3(-0.78f, -0.3f, -0.55f), Vector3.up) * Quaternion.Euler(0f, 0f, -14f);
+        tilt.localScale = Vector3.one * 1.2f;
         var spin = new GameObject("Turntable").transform;
         spin.SetParent(tilt, false);
         GameObject ship = AddModel(spin, "Ships", "Player Ship", "Player Ship");
         Flames(ship.transform, "Engine Flame");
         var rot = spin.gameObject.AddComponent<Rotator>();
-        Set(rot, "degreesPerSecond", new Vector3(0f, 14f, 0f));
-        Set(rot, "bobHeight", 0.15f);
-        Set(rot, "bobSpeed", 1.2f);
-        spin.localRotation = Quaternion.Euler(0f, -130f, 0f);
+        Set(rot, "degreesPerSecond", Vector3.zero);
+        Set(rot, "swayDegrees", 7f);
+        Set(rot, "swaySpeed", 0.45f);
+        Set(rot, "bobHeight", 0.12f);
+        Set(rot, "bobSpeed", 1.1f);
 
         var key = new GameObject("Ship Key Light").AddComponent<Light>();
         key.transform.SetParent(env, false);
-        key.transform.position = new Vector3(0f, 4f, -4f);
+        key.transform.position = new Vector3(1f, 4.5f, -4f);
         key.color = Hex("E8E4FF");
-        key.range = 16f;
-        key.intensity = 6f;
+        key.range = 18f;
+        key.intensity = 7f;
         var pinkRim = new GameObject("Ship Rim Light").AddComponent<Light>();
         pinkRim.transform.SetParent(env, false);
-        pinkRim.transform.position = new Vector3(7f, 2f, 4f);
+        pinkRim.transform.position = new Vector3(8f, 2.5f, 5f);
         pinkRim.color = Rose;
-        pinkRim.range = 14f;
-        pinkRim.intensity = 5f;
+        pinkRim.range = 16f;
+        pinkRim.intensity = 6f;
 
         GameObject Deco(string prefab, Vector3 pos, float scale)
         {
@@ -433,11 +518,8 @@ public static partial class OutDriftBuilder
             g.transform.localScale = Vector3.one * scale;
             return g;
         }
-        Deco("Crystal Rock", new Vector3(58f, 26f, 110f), 1.3f);
-        Deco("Crystal Rock", new Vector3(-48f, -28f, 100f), 1.0f);
-        Deco("Space Rock", new Vector3(16f, 7f, 30f), 0.6f);
-        Deco("Space Rock", new Vector3(19f, -8f, 36f), 0.9f);
-        Deco("Space Rock", new Vector3(-6f, 9f, 40f), 0.5f);
+        Deco("Space Rock", new Vector3(16f, 7f, 30f), 0.5f);
+        Deco("Space Rock", new Vector3(21f, -9f, 40f), 0.7f);
 
         Camera cam = NewCamera("Main Camera", new Vector3(0f, 0.6f, -9f), new Vector3(1.6f, 0.2f, 0f));
         cam.fieldOfView = 55f;
@@ -446,40 +528,82 @@ public static partial class OutDriftBuilder
         Canvas canvas = NewCanvas("Menu Canvas");
         var menu = canvas.gameObject.AddComponent<MenuController>();
         Transform c = canvas.transform;
+        Vector2 tl = new Vector2(0f, 1f), top = new Vector2(0.5f, 1f), mid = new Vector2(0.5f, 0.5f);
 
-        // Left column, like the reference: a tall dark panel with a cyan edge.
-        Image column = Box(c, "Menu Column", UiPanel, new Vector2(0f, 0.5f), new Vector2(70f, 0f), new Vector2(560f, 960f));
-        Edge(column, UiEdge);
+        // Faint grid behind the left side, shooting-star streaks on the right.
+        Image grid = Box(c, "Grid", Hex("38BDF8", 0.35f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(820f, 1080f));
+        grid.sprite = sprGrid;
+        grid.type = Image.Type.Tiled;
+        RectTransform streakBox = Rect(c, "Streaks", mid, Vector2.zero, new Vector2(10f, 10f));
+        var streaks = new List<Object>();
+        for (int i = 0; i < 6; i++)
+        {
+            Image st = Box(streakBox, "Streak " + (i + 1), Color.white, mid, Vector2.zero, new Vector2(160f, 4f));
+            st.sprite = sprStreak;
+            st.type = Image.Type.Simple;
+            st.rectTransform.pivot = new Vector2(1f, 0.5f);
+            streaks.Add(st.rectTransform);
+        }
+        Set(streakBox.gameObject.AddComponent<MenuStreaks>(), "streaks", streaks);
+
+        // The ringed planet peeks out from behind the panel's top-right edge.
+        Image planet = Box(c, "Planet", Color.white, tl, new Vector2(548f, -40f), new Vector2(540f, 540f));
+        planet.sprite = PlanetSprite();
+        planet.type = Image.Type.Simple;
+        planet.preserveAspect = true;
+
+        // The tall menu panel: outer glowing frame, inner thin frame, rails off the top and bottom.
+        Image column = Box(c, "Menu Column", Color.white, new Vector2(0f, 0.5f), new Vector2(78f, 0f), new Vector2(640f, 1140f));
+        column.sprite = sprPanel;
+        column.type = Image.Type.Sliced;
+        column.raycastTarget = true;
         Transform col = column.transform;
-        Box(col, "Top Accent Cyan", Cyan, new Vector2(0.5f, 1f), new Vector2(-70f, -34f), new Vector2(150f, 4f));
-        Box(col, "Top Accent Rose", Rose, new Vector2(0.5f, 1f), new Vector2(70f, -34f), new Vector2(70f, 4f));
-        var title = Label(col, "Title", GameInfo.Title, 70, new Vector2(0.5f, 1f), new Vector2(0f, -70f),
-                          new Vector2(520f, 110f), TextAlignmentOptions.Center, Hex("FBEAF5"), true);
-        title.characterSpacing = 4f;
-        Box(col, "Title Underline", Rose, new Vector2(0.5f, 1f), new Vector2(0f, -188f), new Vector2(200f, 4f));
-        Label(col, "Tagline", "a war that never ended", 24, new Vector2(0.5f, 1f), new Vector2(0f, -200f),
-              new Vector2(500f, 40f), TextAlignmentOptions.Center, UiQuiet);
+        Image inner = Box(col, "Inner Frame", new Color(1f, 1f, 1f, 0.3f), mid, Vector2.zero, new Vector2(590f, 1090f));
+        inner.sprite = sprButton;
+        inner.type = Image.Type.Sliced;
+        inner.rectTransform.pivot = mid;
+        for (int i = 0; i < 14; i++)
+            Box(col, "Edge Tick " + (i + 1), Hex("38BDF8", i % 4 == 0 ? 0.7f : 0.35f), new Vector2(0f, 0.5f),
+                new Vector2(-26f, -300f + i * 46f), new Vector2(i % 4 == 0 ? 18f : 10f, 2f));
 
-        RectTransform main = Rect(col, "Main Panel", new Vector2(0.5f, 1f), new Vector2(0f, -290f), new Vector2(460f, 520f));
-        Vector2 top = new Vector2(0.5f, 1f);
-        Button first = Btn(main, "Start", top, new Vector2(0f, 0f), new Vector2(440f, 76f), menu.PlayEndless, true);
-        Btn(main, "Multiplayer", top, new Vector2(0f, -98f), new Vector2(440f, 76f), menu.PlayVersus, true);
-        Btn(main, "Shop", top, new Vector2(0f, -196f), new Vector2(440f, 76f), menu.ShowShop, true);
-        Btn(main, "Controls", top, new Vector2(0f, -294f), new Vector2(440f, 76f), menu.ShowControls, true);
-        Btn(main, "Quit", top, new Vector2(0f, -392f), new Vector2(440f, 76f), menu.Quit, true);
+        // Title block with accent bars, like the reference.
+        Image topBar = Box(col, "Title Bar Top", Cyan, top, new Vector2(-30f, -140f), new Vector2(300f, 6f));
+        topBar.sprite = sprGlowLine;
+        topBar.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        Box(col, "Title Accent Rose", Rose, top, new Vector2(-150f, -140f), new Vector2(46f, 4f)).rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        var title = Label(col, "Title", GameInfo.Title, 76, top, new Vector2(0f, -145f), new Vector2(600f, 110f),
+                          TextAlignmentOptions.Center, Hex("FBEAF5"), true);
+        Tech(title, true);
+        title.characterSpacing = 6f;
+        Image bottomBar = Box(col, "Title Bar Bottom", Rose, top, new Vector2(0f, -262f), new Vector2(170f, 5f));
+        bottomBar.sprite = sprGlowLine;
+        bottomBar.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        Box(col, "Title Accent Cyan Left", Hex("38BDF8", 0.8f), top, new Vector2(-150f, -262f), new Vector2(60f, 3f)).rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        Box(col, "Title Accent Cyan Right", Hex("38BDF8", 0.8f), top, new Vector2(150f, -262f), new Vector2(60f, 3f)).rectTransform.pivot = new Vector2(0.5f, 0.5f);
 
-        TextMeshProUGUI best = Label(col, "Best Score", "BEST 0", 24, new Vector2(0f, 0f), new Vector2(50f, 60f),
-                                     new Vector2(240f, 36f), TextAlignmentOptions.Left, UiQuiet);
-        Label(col, "Crystal Label", "CRYSTALS", 18, new Vector2(1f, 0f), new Vector2(-50f, 90f), new Vector2(200f, 26f),
-              TextAlignmentOptions.Right, UiQuiet);
-        TextMeshProUGUI bank = Label(col, "Crystal Bank", "0", 30, new Vector2(1f, 0f), new Vector2(-50f, 55f),
-                                     new Vector2(200f, 40f), TextAlignmentOptions.Right, Cyan, true);
+        // Buttons.
+        RectTransform main = Rect(col, "Main Panel", top, new Vector2(10f, -360f), new Vector2(500f, 520f));
+        Button first = MenuBtn(main, "Start", top, new Vector2(0f, 0f), new Vector2(480f, 76f), menu.PlayEndless);
+        MenuBtn(main, "Multiplayer", top, new Vector2(0f, -100f), new Vector2(480f, 76f), menu.PlayVersus);
+        MenuBtn(main, "Shop", top, new Vector2(0f, -200f), new Vector2(480f, 76f), menu.ShowShop);
+        MenuBtn(main, "Controls", top, new Vector2(0f, -300f), new Vector2(480f, 76f), menu.ShowControls);
+        MenuBtn(main, "Quit", top, new Vector2(0f, -400f), new Vector2(480f, 76f), menu.Quit);
+
+        TextMeshProUGUI best = Label(col, "Best Score", "BEST 0", 22, new Vector2(0f, 0f), new Vector2(80f, 120f),
+                                     new Vector2(300f, 30f), TextAlignmentOptions.Left, UiQuiet);
+        Tech(best, false);
+        TextMeshProUGUI bank = Label(col, "Crystal Bank", "0", 22, new Vector2(0f, 0f), new Vector2(80f, 90f),
+                                     new Vector2(300f, 30f), TextAlignmentOptions.Left, Cyan, true);
+        Tech(bank, false);
+        var version = Label(col, "Version", "v" + Application.version, 22, new Vector2(1f, 0f), new Vector2(-80f, 90f),
+                            new Vector2(200f, 30f), TextAlignmentOptions.Right, UiQuiet);
+        Tech(version, false);
 
         // Shop panel.
         GameObject shopPanel = Panel(c, "Shop Panel", new Vector2(1120f, 660f));
         var shop = shopPanel.AddComponent<UpgradeShop>();
         Transform h = shopPanel.transform;
-        Label(h, "Heading", "SHOP", 54, top, new Vector2(0f, -30f), new Vector2(1000f, 70f), TextAlignmentOptions.Center, Rose, true);
+        Tech(Label(h, "Heading", "SHOP", 54, top, new Vector2(0f, -30f), new Vector2(1000f, 70f), TextAlignmentOptions.Center, Rose, true), true);
         Label(h, "Hint", "Spend the crystals you collect. Upgrades last forever.", 24, top, new Vector2(0f, -100f),
               new Vector2(1000f, 40f), TextAlignmentOptions.Center, UiQuiet);
         var rows = new (UpgradeType type, string label, string detail, int[] prices, UnityAction buy)[]
@@ -504,7 +628,7 @@ public static partial class OutDriftBuilder
                                         new Vector2(180f, 50f), TextAlignmentOptions.Left, UiQuiet);
             TextMeshProUGUI price = Label(h, "Price " + i, "50", 32, new Vector2(0f, 1f), new Vector2(790f, y - 14f),
                                           new Vector2(110f, 50f), TextAlignmentOptions.Right, Cyan, true);
-            Button buy = Btn(h, "Buy", new Vector2(0f, 1f), new Vector2(925f, y - 8f), new Vector2(150f, 64f), rows[i].buy);
+            Button buy = MenuBtn(h, "Buy", new Vector2(0f, 1f), new Vector2(925f, y - 8f), new Vector2(150f, 64f), rows[i].buy, false, 26);
             buy.name = "Buy " + rows[i].type;
             if (shopFirst == null) shopFirst = buy;
             SerializedProperty r = rowProp.GetArrayElementAtIndex(i);
@@ -519,13 +643,13 @@ public static partial class OutDriftBuilder
         so.FindProperty("messageText").objectReferenceValue = Label(h, "Message", "", 26, new Vector2(0.5f, 0f),
             new Vector2(0f, 115f), new Vector2(900f, 40f), TextAlignmentOptions.Center, Rose);
         so.ApplyModifiedPropertiesWithoutUndo();
-        Btn(h, "Back", new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(260f, 70f), menu.ShowMain);
+        MenuBtn(h, "Back", new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(260f, 70f), menu.ShowMain, false, 28);
 
         // Controls panel: what every key does.
         GameObject controls = Panel(c, "Controls Panel", new Vector2(1640f, 860f));
         Transform k2 = controls.transform;
-        Label(k2, "Heading", "CONTROLS", 54, top, new Vector2(0f, -25f), new Vector2(1000f, 70f),
-              TextAlignmentOptions.Center, Rose, true);
+        Tech(Label(k2, "Heading", "CONTROLS", 54, top, new Vector2(0f, -25f), new Vector2(1000f, 70f),
+              TextAlignmentOptions.Center, Rose, true), true);
         string endless =
             "<b><color=#38BDF8>START  (one player)</color></b>\n\n" +
             "<b>W A S D</b>   fly up, down, left, right\n" +
@@ -555,9 +679,11 @@ public static partial class OutDriftBuilder
         Label(k2, "Endless", endless, 25, new Vector2(0f, 1f), new Vector2(50f, -120f), new Vector2(500f, 560f), TextAlignmentOptions.TopLeft);
         Label(k2, "Player 1", p1, 25, new Vector2(0f, 1f), new Vector2(590f, -120f), new Vector2(500f, 560f), TextAlignmentOptions.TopLeft);
         Label(k2, "Player 2", p2, 25, new Vector2(0f, 1f), new Vector2(1110f, -120f), new Vector2(500f, 560f), TextAlignmentOptions.TopLeft);
-        Button controlsBack = Btn(k2, "Back", new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(260f, 70f), menu.ShowMain);
+        Button controlsBack = MenuBtn(k2, "Back", new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(260f, 70f), menu.ShowMain, false, 28);
 
         Set(menu, "mainPanel", column.gameObject);
+        // Hide the planet while the Shop or Controls panel is open (they sit in the middle).
+        Set(menu, "decor", new Object[] { planet.gameObject });
         Set(menu, "mainFirstButton", first.gameObject);
         Set(menu, "shopPanel", shopPanel);
         Set(menu, "shopFirstButton", shopFirst.gameObject);
@@ -775,26 +901,127 @@ public static partial class OutDriftBuilder
         return hud;
     }
 
+    /// <summary>The story "transmission" screen, laid out like the reference frames.</summary>
     static StoryIntro BuildStoryCanvas()
     {
         Canvas canvas = NewCanvas("Story Canvas", 10);
         var story = canvas.gameObject.AddComponent<StoryIntro>();
         RectTransform panel = Stretch(canvas.transform, "Story Panel", Vector2.zero, Vector2.one);
         var back = panel.gameObject.AddComponent<Image>();
-        back.color = Hex("07070C", 0.8f);
+        back.color = Hex("07070C", 0.72f);
         var group = panel.gameObject.AddComponent<CanvasGroup>();
         group.blocksRaycasts = false;
-        var body = Label(panel, "Story Text", "", 34, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(1300f, 820f),
-                         TextAlignmentOptions.Center, Hex("E8E6F4"));
-        body.lineSpacing = 6f;
-        body.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-        var hint = Label(panel, "Skip Hint", "Press any key to skip", 22, new Vector2(1f, 0f), new Vector2(-50f, 40f),
-                         new Vector2(500f, 34f), TextAlignmentOptions.Right, UiQuiet);
+        Vector2 tl = new Vector2(0f, 1f), tr = new Vector2(1f, 1f), bl = new Vector2(0f, 0f), br = new Vector2(1f, 0f);
+        Vector2 mid = new Vector2(0.5f, 0.5f), bottom = new Vector2(0.5f, 0f);
+        Color frameCol = Hex("8FB4C8", 0.55f), labelCol = Hex("A9C4D6", 0.75f);
+
+        // Corner details and "TRANSMISSION IN PROGRESS..." labels.
+        var labels = new List<Object>();
+        Box(panel, "Top Left Line", frameCol, tl, new Vector2(50f, -50f), new Vector2(36f, 2f));
+        labels.Add(Tech(Label(panel, "Top Label", "TRANSMISSION IN PROGRESS...", 22, tl, new Vector2(56f, -62f),
+                              new Vector2(500f, 30f), TextAlignmentOptions.Left, labelCol), false));
+        Box(panel, "Top Right Line", frameCol, tr, new Vector2(-50f, -50f), new Vector2(40f, 2f));
+        Box(panel, "Top Right Drop", frameCol, tr, new Vector2(-50f, -50f), new Vector2(2f, 40f));
+
+        var bars = new List<Object>();
+        var rnd = new System.Random(7);
+        void Wave(string name, Vector2 anchor, float startX, float dir, int count, float maxH)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float env = Mathf.Sin(Mathf.PI * (i + 0.5f) / count);
+                float h = 6f + (float)rnd.NextDouble() * maxH * (0.4f + env * 0.6f);
+                Image bar = Box(panel, name + " " + (i + 1), Hex("8FB4C8", 0.7f), anchor, new Vector2(startX + dir * i * 7f, 70f), new Vector2(4f, h));
+                bar.rectTransform.pivot = new Vector2(0.5f, 0f);
+                bars.Add(bar.rectTransform);
+            }
+        }
+        Wave("Wave Left", bl, 60f, 1f, 36, 34f);
+        Wave("Wave Right", br, -60f, -1f, 36, 34f);
+        Box(panel, "Bottom Left Rail", frameCol, bl, new Vector2(56f, 60f), new Vector2(580f, 2f));
+        Box(panel, "Bottom Right Rail", frameCol, br, new Vector2(-56f, 60f), new Vector2(580f, 2f));
+        labels.Add(Tech(Label(panel, "Bottom Left Label", "TRANSMISSION IN PROGRESS...", 22, bl, new Vector2(56f, 22f),
+                              new Vector2(500f, 30f), TextAlignmentOptions.Left, labelCol), false));
+        labels.Add(Tech(Label(panel, "Bottom Right Label", "TRANSMISSION IN PROGRESS...", 22, br, new Vector2(-56f, 22f),
+                              new Vector2(500f, 30f), TextAlignmentOptions.Right, labelCol), false));
+        var prompt = Label(panel, "Prompt", "[ <color=#38BDF8>SPACE</color> TO CONTINUE / SKIP ]", 34, bottom, new Vector2(0f, 46f),
+                           new Vector2(900f, 50f), TextAlignmentOptions.Center, UiText, true);
+        Tech(prompt, false);
+
+        // Year in a glowing bracket with small wave ticks on both sides.
+        RectTransform yearBox = Rect(panel, "Year", mid, new Vector2(0f, 300f), new Vector2(10f, 10f));
+        yearBox.pivot = mid;
+        var yearGroup = yearBox.gameObject.AddComponent<CanvasGroup>();
+        var yearText = Label(yearBox, "Year Text", "YEAR 2390.", 56, mid, Vector2.zero, new Vector2(460f, 80f),
+                             TextAlignmentOptions.Center, Color.white, true);
+        yearText.rectTransform.pivot = mid;
+        Color bracket = Hex("38BDF8", 0.9f);
+        foreach (float side in new[] { -1f, 1f })
+        {
+            string n = side < 0 ? "Left" : "Right";
+            Box(yearBox, "Bracket " + n, bracket, mid, new Vector2(side * 210f, 0f), new Vector2(3f, 74f)).rectTransform.pivot = mid;
+            Box(yearBox, "Bracket " + n + " Top", bracket, mid, new Vector2(side * 202f, 36f), new Vector2(16f, 3f)).rectTransform.pivot = mid;
+            Box(yearBox, "Bracket " + n + " Bottom", bracket, mid, new Vector2(side * 202f, -36f), new Vector2(16f, 3f)).rectTransform.pivot = mid;
+            for (int i = 0; i < 14; i++)
+            {
+                float env = 1f - i / 14f;
+                float h = 6f + (float)rnd.NextDouble() * 26f * env;
+                Image tick = Box(yearBox, "Year Wave " + n + " " + (i + 1), Hex("8FB4C8", 0.6f * env + 0.15f), mid,
+                                 new Vector2(side * (232f + i * 7f), 0f), new Vector2(3f, h));
+                tick.rectTransform.pivot = mid;
+                bars.Add(tick.rectTransform);
+            }
+        }
+
+        // Lines: a template line and divider, cloned by StoryIntro as the story types out.
+        RectTransform lines = Rect(panel, "Lines", mid, new Vector2(0f, 200f), new Vector2(10f, 10f));
+        lines.pivot = mid;
+        var lineTemplate = Label(lines, "Line Template", "", 40, mid, Vector2.zero, new Vector2(1760f, 60f),
+                                 TextAlignmentOptions.Center, Hex("F0EEF8"));
+        lineTemplate.rectTransform.pivot = mid;
+        lineTemplate.textWrappingMode = TextWrappingModes.NoWrap;
+        lineTemplate.fontSharedMaterial = StoryGlow(lineTemplate.font);
+        Image divider = Box(lines, "Divider Template", Hex("8FB4C8", 0.5f), mid, Vector2.zero, new Vector2(340f, 6f));
+        divider.sprite = sprGlowLine;
+        divider.type = Image.Type.Simple;
+        divider.rectTransform.pivot = mid;
+
+        // Glowing cyan cursor block.
+        Image cursor = Box(panel, "Cursor", Hex("38BDF8"), mid, Vector2.zero, new Vector2(16f, 42f));
+        cursor.sprite = null;
+        cursor.rectTransform.pivot = mid;
+        Image cursorGlow = Box(cursor.transform, "Glow", Hex("38BDF8", 0.55f), mid, Vector2.zero, new Vector2(70f, 90f));
+        cursorGlow.sprite = sprDot;
+        cursorGlow.type = Image.Type.Simple;
+        cursorGlow.rectTransform.pivot = mid;
+
         Set(story, "panel", panel.gameObject);
-        Set(story, "bodyText", body);
-        Set(story, "hintText", hint);
         Set(story, "group", group);
+        Set(story, "yearGroup", yearGroup);
+        Set(story, "yearText", yearText);
+        Set(story, "lines", lines);
+        Set(story, "lineTemplate", lineTemplate);
+        Set(story, "dividerTemplate", divider.rectTransform);
+        Set(story, "cursor", cursor.rectTransform);
+        Set(story, "prompt", prompt);
+        Set(story, "transmissionLabels", labels);
+        Set(story, "waveBars", bars);
         return story;
+    }
+
+    /// <summary>A faint cyan glow under the story text (a copy of the default font material).</summary>
+    static Material StoryGlow(TMP_FontAsset font)
+    {
+        if (font == null) return null;
+        string path = Root + "/Fonts/Story Glow.mat";
+        AssetDatabase.DeleteAsset(path);
+        var m = new Material(font.material) { name = "Story Glow" };
+        m.EnableKeyword("UNDERLAY_ON");
+        m.SetColor("_UnderlayColor", new Color(0.22f, 0.74f, 0.97f, 0.22f));
+        m.SetFloat("_UnderlaySoftness", 0.55f);
+        m.SetFloat("_UnderlayDilate", 0f);
+        AssetDatabase.CreateAsset(m, path);
+        return m;
     }
 
     // ------------------------------------------------------------ VERSUS ARENA

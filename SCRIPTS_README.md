@@ -17,7 +17,7 @@ Each script below lists:
 
 You normally don't wire anything by hand. **Tools > OutDrift > Build Everything** creates every material, prefab and scene with all slots filled. This reference tells you what the builder did, so you can change it, explain it, or rebuild a piece by hand.
 
-There are 44 scripts: 41 gameplay scripts and 3 editor tools. There is also one shader, `Shaders/Crystal.shader`.
+There are 47 scripts: 43 gameplay scripts and 4 editor tools. There is also one shader, `Shaders/Crystal.shader`.
 
 ---
 
@@ -322,7 +322,7 @@ In Endless Run, the keyboard and any gamepad control the ship.
 
 ### Rotator.cs
 - **Purpose:** slow spin with an optional hover (bob).
-- **Attach to:** Menu Ship > Turntable (MainMenu: 14°/s, bob 0.15 m), Crystal Rock, Space Rock.
+- **Attach to:** Menu Ship > Turntable (MainMenu: 7° sway, 0.12 m hover at the reference angle), Crystal Rock, Space Rock.
 
 ---
 
@@ -362,8 +362,19 @@ In Endless Run, the keyboard and any gamepad control the ship.
 - **Attach to:** UI > HUD Canvas (EndlessRun).
 
 ### StoryIntro.cs
-- **Purpose:** the opening story typed out line by line, about 34 letters a second. Any key or gamepad A / Start skips it. The lines can be edited in the Inspector.
+- **Purpose:** the opening "transmission". The year fades in inside a glowing cyan bracket. The story then types out line by line (32 letters a second) with a glowing cyan cursor, and finished lines stay on screen with thin dividers between them. After five lines, older lines slide up and fade. "TRANSMISSION IN PROGRESS..." labels and sound-wave bars frame the screen and react while text types.
+  - **SPACE** (or Enter / gamepad A) finishes the line being typed, or moves to the next line.
+  - **Esc** (or gamepad Start) skips the whole story.
+  - The year and lines can be edited in the Inspector.
 - **Attach to:** UI > Story Canvas (EndlessRun).
+
+### MenuButtonFX.cs
+- **Purpose:** the menu button look. While a button is selected or hovered, its frame turns rose-pink, the label brightens and a pointer (line + glowing dot) appears on its left. Hovering also selects the button, so only one is ever highlighted.
+- **Attach to:** Start, Multiplayer, Shop, Controls and Quit, and the Buy and Back buttons (MainMenu).
+
+### MenuStreaks.cs
+- **Purpose:** shooting-star streaks that fly down-left across the right side of the menu at random speeds and lengths.
+- **Attach to:** UI > Menu Canvas > Streaks (MainMenu).
 
 ### MenuController.cs
 - **Purpose:** the Main Menu buttons: Start (the story, then Endless Run), Multiplayer (Versus Arena), Shop, Controls, Quit.
@@ -431,6 +442,9 @@ In Endless Run, the keyboard and any gamepad control the ship.
 - Builds materials (the palette, the Crystal Glass shader material and the power-pod cores), model imports, every prefab, and the Duel Ship data.
 - Removes version 1 assets that are no longer used: old ships, the fuel and ammo pickups, ship select, zones and the hangar.
 - Menu: **Tools > OutDrift > Build Everything**.
+
+### OutDriftUiArt.cs (part 3)
+- Draws the UI sprites in code into `Assets/_Project/UI/Generated`: Panel Frame, Button Frame, Button Selected, Glow Line, Grid, Streak and Soft Dot. It also creates the TextMesh Pro assets for Orbitron (titles, buttons) and Rajdhani (labels).
 
 ### OutDriftSceneBuilder.cs (part 2)
 - Builds the MainMenu, EndlessRun and VersusArena scenes: lighting, skybox, fog, post-processing, every menu, the HUD and the story screen. It also fills the build settings.

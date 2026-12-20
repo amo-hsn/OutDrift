@@ -28,6 +28,8 @@ public class MenuController : MonoBehaviour
     [SerializeField] private GameObject shopFirstButton;
     [SerializeField] private GameObject controlsPanel;
     [SerializeField] private GameObject controlsFirstButton;
+    [Tooltip("Decoration shown only with the main panel (the planet).")]
+    [SerializeField] private GameObject[] decor = new GameObject[0];
 
     [Header("Info")]
     [SerializeField] private TMP_Text bestScoreText;
@@ -43,7 +45,7 @@ public class MenuController : MonoBehaviour
     void Update()
     {
         if (bestScoreText != null) bestScoreText.text = "BEST  " + SaveData.BestScore.ToString("N0");
-        if (crystalBankText != null) crystalBankText.text = SaveData.Crystals.ToString("N0");
+        if (crystalBankText != null) crystalBankText.text = "CRYSTALS  " + SaveData.Crystals.ToString("N0");
 
         // Esc / Backspace / gamepad B returns to the main panel.
         bool back = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame;
@@ -83,6 +85,7 @@ public class MenuController : MonoBehaviour
         if (mainPanel != null) mainPanel.SetActive(panel == mainPanel);
         if (shopPanel != null) shopPanel.SetActive(panel == shopPanel);
         if (controlsPanel != null) controlsPanel.SetActive(panel == controlsPanel);
+        foreach (GameObject d in decor) if (d != null) d.SetActive(panel == mainPanel);
         AudioManager.Play(Sfx.UiClick);
         if (firstButton != null && EventSystem.current != null) EventSystem.current.SetSelectedGameObject(firstButton);
     }

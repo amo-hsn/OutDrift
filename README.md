@@ -19,9 +19,9 @@
   - Enemies drop power-ups: Fire Rate, Spread, Shield, Laser, Power Shot and Health.
   - Crystals buy permanent upgrades in the Shop.
 - **Physics meteors** that collide with the ship and with each other, and split apart when shot.
-- **Typed story intro**, a crosshair that shows where shots land, and a minimal four-corner HUD.
+- **Sci-fi menu and "transmission" story intro:** glowing frames, the Orbitron and Rajdhani fonts, a typing animation with a glowing cursor and live sound-wave bars. In-game there is a crosshair that shows where shots land and a minimal four-corner HUD.
 - **Procedural art pipeline.** Every 3D model, the nebula skybox and the sound effects are generated from Python scripts (Blender 5.3). Everything in Unity (materials, prefabs, scenes, UI) is built by one editor command.
-- **Clean, documented code.** 41 gameplay scripts, each with a header that says what it does and which objects it attaches to. Object pooling, event-driven systems, ScriptableObject data and the new Input System.
+- **Clean, documented code.** 43 gameplay scripts, each with a header that says what it does and which objects it attaches to. Object pooling, event-driven systems, ScriptableObject data and the new Input System.
 
 | Endless Run | Boss fight |
 |---|---|
@@ -74,7 +74,8 @@
 | Engine | Unity **6000.3.30f1 LTS**, Universal Render Pipeline 17.3 |
 | Input | Input System 1.20 (actions built in code, with keyboard and gamepad hot-plugging) |
 | UI | uGUI + TextMesh Pro |
-| Art | Blender 5.3 Python scripts (models, skybox, concept renders); a custom URP crystal shader |
+| Art | Blender 5.3 Python scripts (models, skybox, menu planet, concept renders); UI frames drawn in code; a custom URP crystal shader |
+| Fonts | [Orbitron](https://github.com/theleagueof/orbitron) and [Rajdhani](https://fonts.google.com/specimen/Rajdhani), SIL Open Font License (licence files in `Assets/_Project/Fonts`) |
 | Audio | Procedurally generated SFX (Python + NumPy); placeholder music loops |
 
 ---
@@ -134,6 +135,8 @@ Assets/_Project/
   Prefabs/       generated: ships, enemies, obstacles, meteors, pickups, effects
   Models/        FBX exported from the Blender scripts
   Shaders/       Crystal.shader (URP)
+  UI/            menu planet + generated frame, grid and streak sprites
+  Fonts/         Orbitron, Rajdhani (+ OFL licences) and their TextMesh Pro assets
   Textures/      Space Sky.png (4096×2048 panorama)
   Audio/         SFX, music, ambience
 Tools/
