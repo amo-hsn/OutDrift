@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 591aeb0f2f4fd35439e373fa08bc02fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShipData
+  shipName: Duel Ship
+  role: Identical for both players
+  description: Both players fly the same ship with the same power; only the colour
+    differs.
+  modelPrefab: {fileID: 919132149155446097, guid: 630bfd003efb72f479d242533a121c11, type: 3}
+  maxHull: 120
+  moveSpeed: 20
+  fireRate: 5
+  shotDamage: 4
+  ability1: 7
+  ability1Cost: 30
+  ability2: 5
+  ability2Cost: 60
+  ultimate: 2
+  ultimateCost: 100

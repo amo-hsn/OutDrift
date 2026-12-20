@@ -1,0 +1,451 @@
+fileFormatVersion: 2
+guid: 50f7dd8217f115342b40ef0809d6bc24
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ability
+    second: {fileID: 2100000, guid: 19ebeac02c331d543a316645c46f1aa7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Arena Floor
+    second: {fileID: 2100000, guid: 69e18f3fef89fff4090e4a2b8e248cb5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Arena Light
+    second: {fileID: 2100000, guid: 52e2420951ac08f44a22cf5dcb10437a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Arena Stone
+    second: {fileID: 2100000, guid: 7e8203d1ee75cc944872edcf9a4871ac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Canopy
+    second: {fileID: 2100000, guid: 42a6710f13f58134e9433c7a370110e9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Core Fire Rate
+    second: {fileID: 2100000, guid: 0f7d57fc04cb846458acc21532bff3ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Core Laser
+    second: {fileID: 2100000, guid: 874466b6c81012a48a269dfb7b7d3a73, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Core Power Shot
+    second: {fileID: 2100000, guid: 213634e966162af4dbb8b594e5bf593c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Core Shield
+    second: {fileID: 2100000, guid: b14b7a3a96eea6444a48028891d6eb46, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Core Spread
+    second: {fileID: 2100000, guid: 1149dc09635b64f4081de93c8bc60f2c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crystal
+    second: {fileID: 2100000, guid: a30b2515ef9065b4b9486e48b947c167, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crystal Base
+    second: {fileID: 2100000, guid: de91db8a2074c7842a40740befc217e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crystal Glass
+    second: {fileID: 2100000, guid: eab5c5594217d9441b05a4d0df650c3f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cyan Light
+    second: {fileID: 2100000, guid: 9a815c7bc31710e47a2e980c98bc9eba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Dead Window
+    second: {fileID: 2100000, guid: 005e5f96400f9244e9a051c50f7e296e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Enemy Glow
+    second: {fileID: 2100000, guid: 6792fbc637344a74d8e721f2344db828, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Enemy Hull
+    second: {fileID: 2100000, guid: d955d1b10b50e624fb84c2e54e1d84f6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Enemy Plate
+    second: {fileID: 2100000, guid: 4af6d23c72230a94d816eee4521b9098, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Engine Glow
+    second: {fileID: 2100000, guid: c71f746bdf164834e8d011a8773af3b3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Engine Green
+    second: {fileID: 2100000, guid: 2390f92df09184e478eb943087652abc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Engine Orange
+    second: {fileID: 2100000, guid: 7562a7226ca82084db17ce76143a0bea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Engine Pink
+    second: {fileID: 2100000, guid: 3e26b256838626d45a3739fda86ec2e1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fuel
+    second: {fileID: 2100000, guid: 69a8aedf53f61ab4dba3148ee38972da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Glass
+    second: {fileID: 2100000, guid: 6815a04dd5a018c40b1c24e7ca0e228a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Green Glow
+    second: {fileID: 2100000, guid: 04a359392e1cdc0418f60b9a52496db8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Gunmetal
+    second: {fileID: 2100000, guid: c89bb9caf1c2177469616451711336ad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hazard
+    second: {fileID: 2100000, guid: 6ba110ad60afb7b4f92a4f1bb523ac98, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hazard Glow
+    second: {fileID: 2100000, guid: 12496b0b7bb4a634aa516899a8f70a56, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hull Light
+    second: {fileID: 2100000, guid: 41b59d034d9995043b49422ef12b4d69, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hull Steel
+    second: {fileID: 2100000, guid: e72fffccd656b654eaa3a3f58566ea11, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Laser
+    second: {fileID: 2100000, guid: 4926b8f38c233104ca6c48ecc27b4cc0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Laser Beam
+    second: {fileID: 2100000, guid: d6c8aa32f8600b8419ea013c0f8291fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Meteor Rock
+    second: {fileID: 2100000, guid: be01a213f5ab96248b6cc68ec59b23ae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Nav Green
+    second: {fileID: 2100000, guid: de4199bd81079de418c0689b2c88fb5b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Nav Red
+    second: {fileID: 2100000, guid: 0c8877fc32a232943a7faa6500f1a4e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Old Hull
+    second: {fileID: 2100000, guid: a8665c6ad5f64f94ba2c726b05a01c2b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Old Plate
+    second: {fileID: 2100000, guid: 6f695132e6d4c394fa29b02c276cac10, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Orange Glow
+    second: {fileID: 2100000, guid: 41c3d9a303498a648ab3597ccc7c5485, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Particle Glow
+    second: {fileID: 2100000, guid: bd4ca7cd60d1c7b4fbc7dba2f8e43d57, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Particle Smoke
+    second: {fileID: 2100000, guid: 492caec9fe655d74d9b7382f78bbe188, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pink Glow
+    second: {fileID: 2100000, guid: 25c1974e472a92e42a71f85a220004c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pod Core
+    second: {fileID: 2100000, guid: bd0efef41bc0f874cbe53a6f71f22f68, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pod Shell
+    second: {fileID: 2100000, guid: 588f540bfe1f5be46888a17341d149b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rock
+    second: {fileID: 2100000, guid: 6aecffae7fd787e4abe7272097c7b31d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rock Dark
+    second: {fileID: 2100000, guid: 55a0c493bb2eee7459bd3f2ea79cd33b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ruin Dark
+    second: {fileID: 2100000, guid: c2a3948686d2e5e4e8a74503da6f3fc7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ruin Metal
+    second: {fileID: 2100000, guid: b3efae911b2cdc942b432c03d5103bcf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ruin Rock
+    second: {fileID: 2100000, guid: 5654014faad80154e97f953e888cb60d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rust
+    second: {fileID: 2100000, guid: 2f31e2aa6435cf24b8a7e48caf2dae0e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shield
+    second: {fileID: 2100000, guid: 5e65a40e8ca554943a09f7a5c59c27b5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship Dark
+    second: {fileID: 2100000, guid: 444270d5d02af5947b59dd565246e9a1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship Hull
+    second: {fileID: 2100000, guid: 7517ea1702d7da74487b1bcb04be07f2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ship Panel
+    second: {fileID: 2100000, guid: ad8f3e0224e92864c9c1e9edbd94f007, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shot Enemy
+    second: {fileID: 2100000, guid: 2b221e13c64a0e94198a207dda99e817, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shot Green
+    second: {fileID: 2100000, guid: c999806ba2d787d48a565186eab9231d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shot Orange
+    second: {fileID: 2100000, guid: 761f990789bae7048b08db608111bb96, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shot Player
+    second: {fileID: 2100000, guid: fa7e84fbd5c8d6344a80775659ee9d4a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shot Power
+    second: {fileID: 2100000, guid: 06194379d1f4f8f469e122c4cd8b95bf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Soft White
+    second: {fileID: 2100000, guid: 30dbae8afe9808f41b50010a3dff6834, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Space Sky
+    second: {fileID: 2100000, guid: e368b30e16a75c947803fc33cf2ad076, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Spire Crystal
+    second: {fileID: 2100000, guid: 645f204f343a7904f81970bc7e41c2e5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Station Dark
+    second: {fileID: 2100000, guid: d452580d5dcf93b458e4f4696f681bbe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Station Panel
+    second: {fileID: 2100000, guid: 96f7da84c58148b4590b71e23381ce97, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Team Accent
+    second: {fileID: 2100000, guid: 9f9f9c26656495048a3430e8530673ef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Threat Amber
+    second: {fileID: 2100000, guid: 54ef9cb0a9d45934fb0c92f098ea9942, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Threat Glow
+    second: {fileID: 2100000, guid: ead42b58d081bc74e9ccc7ce825159b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Trail
+    second: {fileID: 2100000, guid: 92f29878a78d4c54a894d857a116bbe4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Warm Light
+    second: {fileID: 2100000, guid: d2138becba8a3b942ab15e021069d779, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 0
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
