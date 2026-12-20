@@ -451,7 +451,7 @@ public static partial class OutDriftBuilder
         GameObject ptr = null;
         if (pointer)
         {
-            RectTransform pr = Rect(rt, "Pointer", new Vector2(0f, 0.5f), new Vector2(-4f, 0f), new Vector2(44f, 6f));
+            RectTransform pr = Rect(rt, "Pointer", new Vector2(0f, 0.5f), new Vector2(-4f, 0f), new Vector2(54f, 6f));
             pr.pivot = new Vector2(1f, 0.5f);
             var line = pr.gameObject.AddComponent<Image>();
             line.sprite = sprGlowLine;
@@ -491,46 +491,46 @@ public static partial class OutDriftBuilder
         Transform managers = Group("Managers");
         Managers(managers, null);
 
-        // The player ship, large on the right at a three-quarter angle (nose toward the viewer,
-        // like the menu reference), swaying gently and hovering.
+        // The player ship, large on the right of the panel, seen from above with its nose toward the
+        // lower left (like the menu reference), swaying gently and hovering.
         Transform env = Group("Environment");
         var tilt = new GameObject("Menu Ship").transform;
         tilt.SetParent(env, false);
-        tilt.localPosition = new Vector3(3.3f, -0.35f, 1.2f);
-        tilt.localRotation = Quaternion.LookRotation(new Vector3(-0.78f, -0.3f, -0.55f), Vector3.up) * Quaternion.Euler(0f, 0f, -14f);
-        tilt.localScale = Vector3.one * 1.2f;
+        tilt.localPosition = new Vector3(4.3f, -0.15f, 1.0f);
+        tilt.localRotation = Quaternion.LookRotation(new Vector3(-0.8f, -0.35f, -0.5f), new Vector3(0.15f, 0.75f, -0.65f));
+        tilt.localScale = Vector3.one * 1.5f;
         var spin = new GameObject("Turntable").transform;
         spin.SetParent(tilt, false);
         GameObject ship = AddModel(spin, "Ships", "Player Ship", "Player Ship");
         Flames(ship.transform, "Engine Flame");
         var rot = spin.gameObject.AddComponent<Rotator>();
         Set(rot, "degreesPerSecond", Vector3.zero);
-        Set(rot, "swayDegrees", 7f);
+        Set(rot, "swayDegrees", 5f);
         Set(rot, "swaySpeed", 0.45f);
         Set(rot, "bobHeight", 0.12f);
         Set(rot, "bobSpeed", 1.1f);
 
         var key = new GameObject("Ship Key Light").AddComponent<Light>();
         key.transform.SetParent(env, false);
-        key.transform.position = new Vector3(1f, 4.5f, -4f);
+        key.transform.position = new Vector3(2f, 5f, -5f);
         key.color = Hex("E8E4FF");
         key.range = 18f;
         key.intensity = 7f;
         var pinkRim = new GameObject("Ship Rim Light").AddComponent<Light>();
         pinkRim.transform.SetParent(env, false);
-        pinkRim.transform.position = new Vector3(8f, 2.5f, 5f);
+        pinkRim.transform.position = new Vector3(8f, 3.5f, 4f);
         pinkRim.color = Rose;
         pinkRim.range = 16f;
         pinkRim.intensity = 6f;
 
-        GameObject Deco(string prefab, Vector3 pos, float scale)
-        {
-            GameObject g = Place(P(prefab), env, pos, new Vector3(pos.x * 7f, pos.y * 11f, 0f));
-            g.transform.localScale = Vector3.one * scale;
-            return g;
-        }
-        Deco("Space Rock", new Vector3(16f, 7f, 30f), 0.5f);
-        Deco("Space Rock", new Vector3(21f, -9f, 40f), 0.7f);
+        // A crystal meteor drifting slowly in the background, behind the ship (upper right).
+        GameObject meteor = Place(P("Crystal Rock"), env, new Vector3(15f, 5.6f, 10f), new Vector3(20f, -35f, 15f), "Background Crystal Meteor");
+        meteor.transform.localScale = Vector3.one * 0.2f;
+        // Menu scenery only: no course movement (it would fly off), no contact damage, no collider.
+        Object.DestroyImmediate(meteor.GetComponent<CourseMover>());
+        Object.DestroyImmediate(meteor.GetComponent<DamageOnContact>());
+        foreach (Collider col0 in meteor.GetComponentsInChildren<Collider>()) col0.enabled = false;
+        Set(meteor.GetComponent<Rotator>(), "degreesPerSecond", new Vector3(3f, 8f, 2f));
 
         Camera cam = NewCamera("Main Camera", new Vector3(0f, 0.6f, -9f), new Vector3(1.6f, 0.2f, 0f));
         cam.fieldOfView = 55f;
@@ -541,8 +541,8 @@ public static partial class OutDriftBuilder
         Transform c = canvas.transform;
         Vector2 tl = new Vector2(0f, 1f), top = new Vector2(0.5f, 1f), mid = new Vector2(0.5f, 0.5f);
 
-        // Faint grid behind the left side, shooting-star streaks on the right.
-        Image grid = Box(c, "Grid", Hex("38BDF8", 0.35f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(820f, 1080f));
+        // Faint grid over the left side of the screen, shooting-star streaks on the right.
+        Image grid = Box(c, "Grid", Hex("38BDF8", 0.3f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(1000f, 1080f));
         grid.sprite = sprGrid;
         grid.type = Image.Type.Tiled;
         RectTransform streakBox = Rect(c, "Streaks", mid, Vector2.zero, new Vector2(10f, 10f));
@@ -557,58 +557,57 @@ public static partial class OutDriftBuilder
         }
         Set(streakBox.gameObject.AddComponent<MenuStreaks>(), "streaks", streaks);
 
-        // The ringed planet peeks out from behind the panel's top-right edge.
-        Image planet = Box(c, "Planet", Color.white, tl, new Vector2(548f, -40f), new Vector2(540f, 540f));
-        planet.sprite = PlanetSprite();
-        planet.type = Image.Type.Simple;
-        planet.preserveAspect = true;
-
-        // The tall menu panel: outer glowing frame, inner thin frame, rails off the top and bottom.
-        Image column = Box(c, "Menu Column", Color.white, new Vector2(0f, 0.5f), new Vector2(78f, 0f), new Vector2(640f, 1140f));
-        column.sprite = sprPanel;
-        column.type = Image.Type.Sliced;
+        // The full-height menu column (Menu Rail sprite: stepped rails off the top and bottom of the screen).
+        // Child positions below are measured from the column's top-left (screen x = 40).
+        Image column = Box(c, "Menu Column", Color.white, new Vector2(0f, 0.5f), new Vector2(40f, 0f), new Vector2(720f, 1080f));
+        column.sprite = sprRail;
+        column.type = Image.Type.Simple;
         column.raycastTarget = true;
         Transform col = column.transform;
-        Image inner = Box(col, "Inner Frame", new Color(1f, 1f, 1f, 0.3f), mid, Vector2.zero, new Vector2(590f, 1090f));
-        inner.sprite = sprButton;
-        inner.type = Image.Type.Sliced;
-        inner.rectTransform.pivot = mid;
-        for (int i = 0; i < 14; i++)
-            Box(col, "Edge Tick " + (i + 1), Hex("38BDF8", i % 4 == 0 ? 0.7f : 0.35f), new Vector2(0f, 0.5f),
-                new Vector2(-26f, -300f + i * 46f), new Vector2(i % 4 == 0 ? 18f : 10f, 2f));
+        Image Bit(string name, Color colr, float x, float y, float w, float h, Sprite spr = null)
+        {
+            Image im = Box(col, name, colr, tl, new Vector2(x, -y), new Vector2(w, h));
+            if (spr != null) { im.sprite = spr; im.type = Image.Type.Simple; }
+            return im;
+        }
+        // Ruler ticks just outside the left rail.
+        for (int i = 0; i < 24; i++)
+            Bit("Edge Tick " + (i + 1), Hex("38BDF8", i % 4 == 0 ? 0.65f : 0.3f), i % 4 == 0 ? 8f : 18f, 360f + i * 21f, i % 4 == 0 ? 26f : 16f, 2f);
+        Bit("Edge Rule", Hex("38BDF8", 0.25f), 34f, 360f, 1f, 485f);
+        // Small status lights near the top of the right rail.
+        for (int i = 0; i < 4; i++) Bit("Rail Light " + (i + 1), Hex("38BDF8", 0.55f - i * 0.1f), 560f + i * 14f, 70f, 6f, 6f);
 
-        // Title block with accent bars, like the reference.
-        Image topBar = Box(col, "Title Bar Top", Cyan, top, new Vector2(-30f, -140f), new Vector2(300f, 6f));
-        topBar.sprite = sprGlowLine;
-        topBar.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-        Box(col, "Title Accent Rose", Rose, top, new Vector2(-150f, -140f), new Vector2(46f, 4f)).rectTransform.pivot = new Vector2(0.5f, 0.5f);
-        var title = Label(col, "Title", GameInfo.Title, 76, top, new Vector2(0f, -145f), new Vector2(600f, 110f),
-                          TextAlignmentOptions.Center, Hex("FBEAF5"), true);
+        // Title framed by accent bars above and below, left-aligned like the reference.
+        Bit("Title Frame Top", Hex("38BDF8", 0.35f), 110f, 180f, 480f, 2f);
+        Bit("Title Frame Top Glow", Cyan, 300f, 177f, 180f, 8f, sprGlowLine);
+        Bit("Title Frame Top Rose", Rose, 190f, 178f, 40f, 4f);
+        Bit("Title Frame Top Tick L", Hex("38BDF8", 0.6f), 110f, 180f, 2f, 16f);
+        Bit("Title Frame Top Tick R", Hex("38BDF8", 0.6f), 588f, 180f, 2f, 16f);
+        var title = Label(col, "Title", GameInfo.Title, 80, tl, new Vector2(112f, -182f), new Vector2(560f, 108f),
+                          TextAlignmentOptions.Left, Hex("FDEFF7"), true);
         Tech(title, true);
-        title.characterSpacing = 6f;
-        Image bottomBar = Box(col, "Title Bar Bottom", Rose, top, new Vector2(0f, -262f), new Vector2(170f, 5f));
-        bottomBar.sprite = sprGlowLine;
-        bottomBar.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-        Box(col, "Title Accent Cyan Left", Hex("38BDF8", 0.8f), top, new Vector2(-150f, -262f), new Vector2(60f, 3f)).rectTransform.pivot = new Vector2(0.5f, 0.5f);
-        Box(col, "Title Accent Cyan Right", Hex("38BDF8", 0.8f), top, new Vector2(150f, -262f), new Vector2(60f, 3f)).rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        title.characterSpacing = 4f;
+        Bit("Title Frame Bottom", Hex("38BDF8", 0.35f), 110f, 293f, 480f, 2f);
+        Bit("Title Frame Bottom Rose", Rose, 250f, 289f, 150f, 10f, sprGlowLine);
+        Bit("Title Frame Bottom Cyan L", Hex("38BDF8", 0.8f), 150f, 292f, 50f, 4f);
+        Bit("Title Frame Bottom Cyan R", Hex("38BDF8", 0.8f), 430f, 292f, 40f, 4f);
+        Bit("Title Frame Bottom Tick L", Hex("38BDF8", 0.6f), 110f, 279f, 2f, 16f);
+        Bit("Title Frame Bottom Tick R", Hex("38BDF8", 0.6f), 588f, 279f, 2f, 16f);
 
-        // Buttons.
-        RectTransform main = Rect(col, "Main Panel", top, new Vector2(10f, -360f), new Vector2(500f, 520f));
-        Button first = MenuBtn(main, "Start", top, new Vector2(0f, 0f), new Vector2(480f, 76f), menu.PlayEndless);
-        MenuBtn(main, "Multiplayer", top, new Vector2(0f, -100f), new Vector2(480f, 76f), menu.PlayVersus);
-        MenuBtn(main, "Shop", top, new Vector2(0f, -200f), new Vector2(480f, 76f), menu.ShowShop);
-        MenuBtn(main, "Controls", top, new Vector2(0f, -300f), new Vector2(480f, 76f), menu.ShowControls);
-        MenuBtn(main, "Quit", top, new Vector2(0f, -400f), new Vector2(480f, 76f), menu.Quit);
+        // Buttons (482 x 74, about 100 px apart, starting 392 px from the top).
+        RectTransform main = Rect(col, "Main Panel", tl, new Vector2(114f, -392f), new Vector2(482f, 500f));
+        Button first = MenuBtn(main, "Start", top, new Vector2(0f, 0f), new Vector2(482f, 74f), menu.PlayEndless);
+        MenuBtn(main, "Multiplayer", top, new Vector2(0f, -99.5f), new Vector2(482f, 74f), menu.PlayVersus);
+        MenuBtn(main, "Shop", top, new Vector2(0f, -199f), new Vector2(482f, 74f), menu.ShowShop);
+        MenuBtn(main, "Controls", top, new Vector2(0f, -298.5f), new Vector2(482f, 74f), menu.ShowControls);
+        MenuBtn(main, "Quit", top, new Vector2(0f, -398f), new Vector2(482f, 74f), menu.Quit);
 
-        TextMeshProUGUI best = Label(col, "Best Score", "BEST 0", 22, new Vector2(0f, 0f), new Vector2(80f, 120f),
-                                     new Vector2(300f, 30f), TextAlignmentOptions.Left, UiQuiet);
+        TextMeshProUGUI best = Label(col, "Best Score", "BEST 0", 22, tl, new Vector2(114f, -982f),
+                                     new Vector2(300f, 28f), TextAlignmentOptions.Left, UiQuiet);
         Tech(best, false);
-        TextMeshProUGUI bank = Label(col, "Crystal Bank", "0", 22, new Vector2(0f, 0f), new Vector2(80f, 90f),
-                                     new Vector2(300f, 30f), TextAlignmentOptions.Left, Cyan, true);
+        TextMeshProUGUI bank = Label(col, "Crystal Bank", "0", 22, tl, new Vector2(114f, -1010f),
+                                     new Vector2(300f, 28f), TextAlignmentOptions.Left, Cyan, true);
         Tech(bank, false);
-        var version = Label(col, "Version", "v" + Application.version, 22, new Vector2(1f, 0f), new Vector2(-80f, 90f),
-                            new Vector2(200f, 30f), TextAlignmentOptions.Right, UiQuiet);
-        Tech(version, false);
 
         // Shop panel.
         GameObject shopPanel = Panel(c, "Shop Panel", new Vector2(1120f, 660f));
@@ -693,8 +692,6 @@ public static partial class OutDriftBuilder
         Button controlsBack = MenuBtn(k2, "Back", new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(260f, 70f), menu.ShowMain, false, 28);
 
         Set(menu, "mainPanel", column.gameObject);
-        // Hide the planet while the Shop or Controls panel is open (they sit in the middle).
-        Set(menu, "decor", new Object[] { planet.gameObject });
         Set(menu, "mainFirstButton", first.gameObject);
         Set(menu, "shopPanel", shopPanel);
         Set(menu, "shopFirstButton", shopFirst.gameObject);

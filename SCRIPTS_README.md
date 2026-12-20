@@ -444,7 +444,7 @@ In Endless Run, the keyboard and any gamepad control the ship.
 - Menu: **Tools > OutDrift > Build Everything**.
 
 ### OutDriftUiArt.cs (part 3)
-- Draws the UI sprites in code into `Assets/_Project/UI/Generated`: Panel Frame, Button Frame, Button Selected, Glow Line, Grid, Streak and Soft Dot. It also creates the TextMesh Pro assets for Orbitron (titles, buttons) and Rajdhani (labels).
+- Draws the UI sprites in code into `Assets/_Project/UI/Generated`: Menu Rail (the full-height main-menu column with stepped rails), Panel Frame, Button Frame, Button Selected, Glow Line, Grid, Streak and Soft Dot. It also creates the TextMesh Pro assets for Orbitron (titles, buttons) and Rajdhani (labels).
 
 ### OutDriftSceneBuilder.cs (part 2)
 - Builds the MainMenu, EndlessRun and VersusArena scenes: lighting, skybox, fog, post-processing, every menu, the HUD and the story screen. It also fills the build settings.

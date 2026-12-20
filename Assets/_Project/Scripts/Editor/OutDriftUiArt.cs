@@ -7,7 +7,9 @@ using UnityEngine;
 // OutDriftBuilder (Editor only)  - part 3: UI art and fonts
 // PURPOSE: Draws the sci-fi UI graphics in code and saves them as sprites
 //          in Assets/_Project/UI/Generated (so they can be rebuilt any time):
-//            Panel Frame      tall menu panel with cut corners and a glowing cyan edge
+//            Panel Frame      9-slice panel with cut corners and a glowing cyan edge (Shop, Controls)
+//            Menu Rail        the full-height main-menu column: stepped side rails that bulge
+//                             around the title, a thin inner rail, dark translucent fill
 //            Button Frame     dark button, thin cyan edge, bright corner ticks
 //            Button Selected  rose-pink version for the highlighted button
 //            Glow Line        a soft horizontal line that fades at both ends
@@ -21,7 +23,7 @@ using UnityEngine;
 public static partial class OutDriftBuilder
 {
     const string UiDir = Root + "/UI/Generated";
-    static Sprite sprPanel, sprButton, sprButtonSel, sprGlowLine, sprGrid, sprStreak, sprDot;
+    static Sprite sprRail, sprPanel, sprButton, sprButtonSel, sprGlowLine, sprGrid, sprStreak, sprDot;
     static TMP_FontAsset fontTitle, fontLabel;
 
     static void BuildUiArt()
@@ -29,9 +31,11 @@ public static partial class OutDriftBuilder
         EnsureFolder(UiDir);
         Color cyan = Hex("38BDF8"), rose = Hex("F472B6");
         sprPanel = SaveSprite("Panel Frame", Frame(256, 256, 34, 3f, Hex("0B0D1C", 0.82f), cyan, true, false), new Vector4(48, 48, 48, 48));
-        sprButton = SaveSprite("Button Frame", Frame(128, 64, 0, 1.6f, Hex("0E1122", 0.78f), new Color(cyan.r, cyan.g, cyan.b, 0.75f), false, true),
+        sprRail = SaveSprite("Menu Rail", MenuRail(cyan, rose), Vector4.zero);
+        sprButton = SaveSprite("Button Frame", Frame(128, 64, 0, 1.4f, Hex("13223D", 0.72f), new Color(cyan.r, cyan.g, cyan.b, 0.6f), false, true),
                                new Vector4(20, 20, 20, 20));
-        sprButtonSel = SaveSprite("Button Selected", Frame(128, 64, 0, 2.2f, Hex("3A1233", 0.86f), rose, false, true), new Vector4(20, 20, 20, 20));
+        sprButtonSel = SaveSprite("Button Selected", Frame(128, 64, 0, 1.6f, Hex("4A1A44", 0.82f), rose, false, false, true),
+                                  new Vector4(20, 20, 20, 20));
         sprGlowLine = SaveSprite("Glow Line", GlowLine(256, 16), Vector4.zero);
         sprGrid = SaveSprite("Grid", Grid(128, 32), Vector4.zero, true);
         sprStreak = SaveSprite("Streak", Streak(256, 16), Vector4.zero);
@@ -58,7 +62,7 @@ public static partial class OutDriftBuilder
         return d;
     }
 
-    static Texture2D Frame(int w, int h, float cut, float border, Color fill, Color edge, bool glow, bool ticks)
+    static Texture2D Frame(int w, int h, float cut, float border, Color fill, Color edge, bool glow, bool ticks, bool brackets = false)
     {
         var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
         float pad = glow ? 10f : 2f;
@@ -83,7 +87,93 @@ public static partial class OutDriftBuilder
                 bool tick = (cx < 14 && cy < 4) || (cy < 14 && cx < 4);
                 if (tick && d > -0.5f) c = new Color(Mathf.Min(1f, edge.r * 1.25f), Mathf.Min(1f, edge.g * 1.25f), Mathf.Min(1f, edge.b * 1.25f), 1f);
             }
+            if (brackets)
+            {
+                // Selected button: a soft fill gradient (brighter on the left) and bold "[ ]" brackets at both ends.
+                if (d > 0f) c = Color.Lerp(c, new Color(edge.r, edge.g, edge.b, c.a), 0.22f * (1f - x / (float)w));
+                float ex = Mathf.Min(x, w - 1 - x);
+                bool bar = ex >= 2 && ex < 5 && y > 2 && y < h - 3;
+                bool cap = ex >= 2 && ex < 12 && (y >= 2 && y < 5 || y >= h - 5 && y < h - 2);
+                if (bar || cap) c = new Color(Mathf.Min(1f, edge.r * 1.15f), Mathf.Min(1f, edge.g * 1.15f), Mathf.Min(1f, edge.b * 1.15f), 1f);
+            }
             px[y * w + x] = c;
+        }
+        tex.SetPixels(px);
+        tex.Apply();
+        return tex;
+    }
+
+    /// <summary>Distance from p to the segment a-b.</summary>
+    static float SegDist(Vector2 p, Vector2 a, Vector2 b)
+    {
+        Vector2 ab = b - a; float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+        return Vector2.Distance(p, a + ab * t);
+    }
+
+    /// <summary>x of a vertical polyline (points listed top to bottom) at height y.</summary>
+    static float PathX(Vector2[] path, float y)
+    {
+        for (int i = 0; i < path.Length - 1; i++)
+            if (y >= path[i].y && y <= path[i + 1].y)
+                return Mathf.Lerp(path[i].x, path[i + 1].x, Mathf.InverseLerp(path[i].y, path[i + 1].y, y));
+        return path[path.Length - 1].x;
+    }
+
+    /// <summary>The main-menu column, 720x1080, drawn to sit at x = 40 on a 1920x1080 screen. Its rails run off
+    /// the top and bottom and step outward around the title, like the menu reference.</summary>
+    static Texture2D MenuRail(Color cyan, Color rose)
+    {
+        const int W = 720, H = 1080;
+        // Paths in texture pixels, y measured from the TOP.
+        Vector2[] left =
+        {
+            new Vector2(48, -20), new Vector2(48, 160), new Vector2(76, 190), new Vector2(76, 292), new Vector2(48, 322),
+            new Vector2(48, 870), new Vector2(76, 898), new Vector2(76, 1100)
+        };
+        Vector2[] right =
+        {
+            new Vector2(628, -20), new Vector2(628, 150), new Vector2(666, 186), new Vector2(666, 298), new Vector2(628, 334),
+            new Vector2(628, 876), new Vector2(612, 892), new Vector2(612, 1100)
+        };
+        Vector2[] Inset(Vector2[] path, float dx)
+        {
+            var o = new Vector2[path.Length];
+            for (int i = 0; i < path.Length; i++) o[i] = new Vector2(path[i].x + dx, path[i].y);
+            return o;
+        }
+        Vector2[] innerL = Inset(left, 16), innerR = Inset(right, -16);
+        float Dist(Vector2[] path, Vector2 q)
+        {
+            float d = 1e9f;
+            for (int i = 0; i < path.Length - 1; i++) d = Mathf.Min(d, SegDist(q, path[i], path[i + 1]));
+            return d;
+        }
+        var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
+        var px = new Color[W * H];
+        Color fill = Hex("0A0F1F", 0.9f);
+        for (int ty = 0; ty < H; ty++)
+        for (int x = 0; x < W; x++)
+        {
+            float y = H - 1 - ty;                       // texture rows run bottom-up
+            var q = new Vector2(x + 0.5f, y + 0.5f);
+            float lx = PathX(left, q.y), rx = PathX(right, q.y);
+            Color c = new Color(0, 0, 0, 0);
+            if (q.x > lx && q.x < rx)
+            {
+                float shade = 0.85f + 0.15f * Mathf.Sin(q.y / H * Mathf.PI);
+                c = new Color(fill.r * shade, fill.g * shade, fill.b * shade, fill.a);
+            }
+            float dOuter = Mathf.Min(Dist(left, q), Dist(right, q));
+            float dInner = Mathf.Min(Dist(innerL, q), Dist(innerR, q));
+            // Glow, bright core, then the thin inner rail.
+            float glow = Mathf.Exp(-dOuter / 5f) * 0.55f;
+            float core = 1f - Smooth(1.0f, 2.2f, dOuter);
+            float inner = (1f - Smooth(0.3f, 1.2f, dInner)) * 0.38f;
+            Color edge = cyan;
+            if (glow > 0.01f) c = new Color(Mathf.Lerp(c.r, edge.r, glow), Mathf.Lerp(c.g, edge.g, glow), Mathf.Lerp(c.b, edge.b, glow), Mathf.Max(c.a, glow));
+            if (inner > 0f) c = Color.Lerp(c, new Color(edge.r, edge.g, edge.b, 1f), inner);
+            if (core > 0f) c = Color.Lerp(c, new Color(0.75f, 0.95f, 1f, 1f), core);
+            px[ty * W + x] = c;
         }
         tex.SetPixels(px);
         tex.Apply();

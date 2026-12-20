@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &3814333538956900530
+--- !u!1 &3139204444538951773
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,8 +8,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5908925745108161531}
-  - component: {fileID: 4942156236882597665}
+  - component: {fileID: 6878147016415854871}
+  - component: {fileID: 6111817204610753322}
   m_Layer: 8
   m_Name: Blink Light
   m_TagString: Untagged
@@ -17,28 +17,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5908925745108161531
+--- !u!4 &6878147016415854871
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3814333538956900530}
+  m_GameObject: {fileID: 3139204444538951773}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.7, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1750681934003649762}
+  m_Father: {fileID: 8577935696077619220}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &4942156236882597665
+--- !u!108 &6111817204610753322
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3814333538956900530}
+  m_GameObject: {fileID: 3139204444538951773}
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
@@ -97,7 +97,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!1 &4286527067310269457
+--- !u!1 &7568840256014237844
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -105,9 +105,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1750681934003649762}
-  - component: {fileID: 6572915799456552899}
-  - component: {fileID: 69850551537043557}
+  - component: {fileID: 8577935696077619220}
+  - component: {fileID: 8112935523222217273}
+  - component: {fileID: 7781114298415183473}
   m_Layer: 8
   m_Name: Mine
   m_TagString: Untagged
@@ -115,30 +115,30 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1750681934003649762
+--- !u!4 &8577935696077619220
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4286527067310269457}
+  m_GameObject: {fileID: 7568840256014237844}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8919034329193645656}
-  - {fileID: 5908925745108161531}
+  - {fileID: 6684114508772600746}
+  - {fileID: 6878147016415854871}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!54 &6572915799456552899
+--- !u!54 &8112935523222217273
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4286527067310269457}
+  m_GameObject: {fileID: 7568840256014237844}
   serializedVersion: 5
   m_Mass: 1
   m_LinearDamping: 0
@@ -159,13 +159,13 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &69850551537043557
+--- !u!114 &7781114298415183473
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4286527067310269457}
+  m_GameObject: {fileID: 7568840256014237844}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6d4a6aba95110e846b49849f3a6288ab, type: 3}
@@ -176,16 +176,16 @@ MonoBehaviour:
   blastRadius: 5
   damage: 12
   lifetime: 20
-  explosionPrefab: {fileID: 724074824099150419, guid: 12e579a2738445e438b9ab85e54cc85b, type: 3}
-  blinkLight: {fileID: 4942156236882597665}
-  visual: {fileID: 8919034329193645656}
---- !u!1001 &8956673443578208691
+  explosionPrefab: {fileID: 1471956902247326012, guid: 12e579a2738445e438b9ab85e54cc85b, type: 3}
+  blinkLight: {fileID: 6111817204610753322}
+  visual: {fileID: 6684114508772600746}
+--- !u!1001 &6577515803494681665
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1750681934003649762}
+    m_TransformParent: {fileID: 8577935696077619220}
     m_Modifications:
     - target: {fileID: -8928142258166665514, guid: 202399c1e89221d4db59cb4203e61b7d, type: 3}
       propertyPath: m_Layer
@@ -300,8 +300,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 202399c1e89221d4db59cb4203e61b7d, type: 3}
---- !u!4 &8919034329193645656 stripped
+--- !u!4 &6684114508772600746 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 202399c1e89221d4db59cb4203e61b7d, type: 3}
-  m_PrefabInstance: {fileID: 8956673443578208691}
+  m_PrefabInstance: {fileID: 6577515803494681665}
   m_PrefabAsset: {fileID: 0}

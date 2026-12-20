@@ -75,7 +75,7 @@
 | Engine | Unity **6000.3.30f1 LTS**, Universal Render Pipeline 17.3 |
 | Input | Input System 1.20 (actions built in code, with keyboard and gamepad hot-plugging) |
 | UI | uGUI + TextMesh Pro |
-| Art | Blender 5.3 Python scripts (models, skybox, menu planet, concept renders); UI frames drawn in code; a custom URP crystal shader |
+| Art | Blender 5.3 Python scripts (models, skybox, concept renders); UI frames drawn in code; a custom URP crystal shader |
 | Fonts | [Orbitron](https://github.com/theleagueof/orbitron) and [Rajdhani](https://fonts.google.com/specimen/Rajdhani), SIL Open Font License (licence files in `Assets/_Project/Fonts`) |
 | Audio | Original soundtrack built around one 4-note "signal" motif (generated with Suno, cut into beat-aligned seamless loops); sound effects designed with ElevenLabs in three families (clean hero weapons, gritty old war machines, glassy pickups/UI), trimmed and levelled for the game |
 
@@ -136,7 +136,7 @@ Assets/_Project/
   Prefabs/       generated: ships, enemies, obstacles, meteors, pickups, effects
   Models/        FBX exported from the Blender scripts
   Shaders/       Crystal.shader (URP)
-  UI/            menu planet + generated frame, grid and streak sprites
+  UI/            generated menu rail, button frames, grid and streak sprites
   Fonts/         Orbitron, Rajdhani (+ OFL licences) and their TextMesh Pro assets
   Textures/      Space Sky.png (4096×2048 panorama)
   Audio/         SFX, music, ambience
