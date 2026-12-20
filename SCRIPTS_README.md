@@ -17,7 +17,7 @@ Each script below lists:
 
 You normally don't wire anything by hand. **Tools > OutDrift > Build Everything** creates every material, prefab and scene with all slots filled. This reference tells you what the builder did, so you can change it, explain it, or rebuild a piece by hand.
 
-There are 47 scripts: 43 gameplay scripts and 4 editor tools. There is also one shader, `Shaders/Crystal.shader`.
+There are 48 scripts: 43 gameplay scripts and 5 editor tools. There is also one shader, `Shaders/Crystal.shader`.
 
 ---
 
@@ -48,9 +48,9 @@ There are 47 scripts: 43 gameplay scripts and 4 editor tools. There is also one 
 
 | Action | Endless Run | Versus Player 1 (green) | Versus Player 2 (orange) | Gamepad |
 |---|---|---|---|---|
-| Move / steer | W A S D | W A S D | I J K L | Left stick / D-pad |
-| Close in / back off | (not used) | Q / E | U / O | Right stick Y or LB / RB |
-| Fire | F | F | H | RT |
+| Move / steer | W A S D or the mouse | W / S forward and back, A / D turn | I / K forward and back, J / L turn | Left stick / D-pad |
+| Climb / dive | (not used) | Q / E | U / O | Right stick Y or LB / RB |
+| Fire | Space or left click | F | H | RT |
 | Boost / dash | Left Shift | G | ; | A |
 | Ability 1 / 2 / 3 | (not used) | Z / X / C | B / N / M | X / Y / B |
 | Pause | Esc or the button in the top right | Esc | Esc | Start |
@@ -127,7 +127,7 @@ In Endless Run, the keyboard and any gamepad control the ship.
 - **Attach to:** Player (Endless, single player ON), Player 1 (index 0) and Player 2 (index 1) in Versus.
 - **Test:**
   - Versus: I J K L moves only the orange ship and W A S D only the green one.
-  - Endless: F fires.
+  - Endless: Space or the left mouse button fires.
 - **Common errors:** Input System not set as the active input handling (Edit > Project Settings > Player > Active Input Handling = Input System Package or Both).
 
 ---
@@ -210,12 +210,12 @@ In Endless Run, the keyboard and any gamepad control the ship.
 ## Player (Scripts/Player)
 
 ### EndlessShipController.cs
-- **Purpose:** steers the Endless ship inside a 24 x 14 m flight box with W A S D. Left Shift (the throttle) boosts the world speed ×1.5 and F fires. There is no fuel: flying is unlimited. The model banks and pitches as it moves.
+- **Purpose:** steers the Endless ship inside a 24 x 14 m flight box with W A S D. The mouse can steer too: the ship heads toward the cursor (only after the mouse moves, so it never fights the keys). Left Shift (the throttle) boosts the world speed ×1.5; Space or left click fires. There is no fuel: flying is unlimited. The model banks and pitches as it moves.
 - **Attach to:** Player.
 - **Needs:** kinematic Rigidbody, SphereCollider (radius 1.4), PlayerInputReader, Health, WeaponSystem, AbilityEffects. Tag Player, layer Player.
 
 ### CameraFollow.cs
-- **Purpose:** the chase camera. It stays 13 m behind and 3.6 m above, follows 85% of the ship's movement, widens the view as speed rises, and shakes on hits.
+- **Purpose:** the chase camera, locked 13 m behind and 3.6 m above the ship: it follows all of its movement, leans a little into turns, widens the view as speed rises, and shakes on hits.
 - **Attach to:** Main Camera (EndlessRun). Slot: Target = Player.
 
 ---
@@ -242,10 +242,11 @@ In Endless Run, the keyboard and any gamepad control the ship.
 
 ### EnemyAI.cs
 - **Purpose:** how the four normal enemies behave.
-  - **Drone** flies at the player in its formation and weaves together with the group.
-  - **Fighter** holds 60 m ahead, slides toward you and fires aimed pairs every 1.4 s.
+  - Enemies that **engage** take a spot 40-65 m ahead and stay in the fight until destroyed: they keep moving between new spots around you, face you and shoot (aimed with a little scatter, so moving dodges). They never fly away.
+  - **Drone:** most of a formation sweeps through and fires once; 2-3 per group (chosen by the WaveDirector) stay and engage. Two hits kill one.
+  - **Fighter** always engages and fires aimed pairs about every 1.4 s.
   - **Kamikaze** stops 80 m ahead, flashes amber for 1 s (the warning), then dives.
-  - **Gunship** holds 85 m ahead, sways, and fires a 5-shot fan every 2.2 s.
+  - **Gunship** always engages from 70-85 m and fires a 5-shot fan about every 2.4 s.
 - **Attach to:** Enemy Drone, Enemy Fighter, Enemy Kamikaze, Enemy Gunship.
 - **Needs:** Health (Enemy), a trigger collider, kinematic Rigidbody, LootDrop, DamageOnContact. Layer Enemy.
 
@@ -262,16 +263,17 @@ In Endless Run, the keyboard and any gamepad control the ship.
 ### WaveDirector.cs
 - **Purpose:** runs the Endless Run like a classic shooter: enemy wave → short breather → designed obstacle layout → next wave. Every 5th wave is the boss.
   - **Waves 1 to 9:**
-    1. drone V
-    2. two drone lines
-    3. drone V and fighters
-    4. kamikazes and a drone line
-    6. gunship escorted by drones
-    7. three fighters and a kamikaze
-    8. three drone Vs
-    9. two gunships and fighters
+    Waves arrive in stages, and a wave ends only when every enemy in it is gone. At most 7 enemies fight at once; later groups wait for room.
+    1. two drone groups
+    2. two drone lines, then a fighter pair
+    3. drone V, three fighters, another drone V
+    4. kamikazes, a drone line, fighters, more kamikazes
+    6. gunship, drone V, fighters
+    7. four fighters, kamikazes, drone V
+    8. three drone Vs, then three fighters
+    9. two gunships, fighters, kamikazes, drone V
 
-    After wave 10 the list repeats with +35% enemy health.
+    After wave 10 the list repeats with one more enemy per group and +35% enemy health.
   - **Layouts** (each shown once before any repeats):
     - Cruiser Crossing
     - Gate Run
@@ -388,7 +390,7 @@ In Endless Run, the keyboard and any gamepad control the ship.
 - **Attach to:** UI > Menu Canvas > Shop Panel.
 
 ### DuelHUD.cs
-- **Purpose:** the Versus overlay. Each half shows:
+- **Purpose:** the Versus overlay. Each half shows a rival marker (a diamond over the rival with the distance, or an arrow at the screen edge when they are out of view) and:
   - the player's hull in their colour
   - the energy bar with marks at 30 and 60
   - the three abilities, lit up when affordable
@@ -407,16 +409,16 @@ In Endless Run, the keyboard and any gamepad control the ship.
 - Abilities: Homing Missiles 30, Shield 60, Cluster Bomb 100.
 
 ### DuelShipController.cs
-- **Purpose:** flies a duel ship relative to the opponent:
-  - left / right circles around them, up / down rises and dives
-  - close in / back off moves straight toward or away from them
-  - there is no fixed distance; the only rule is a 10 m minimum so the ships don't overlap
-  - the nose turns toward the opponent at 150°/s, so strafing makes you harder to hit
+- **Purpose:** flies a duel ship freely, like a plane. Nothing is locked onto the opponent:
+  - forward (W / I) flies along the nose, which is how you close in; back (S / K) brakes and reverses slowly
+  - left / right (A D / J L) turn the ship at 120°/s; Q E / U O climb and dive
+  - shots go where the nose points; a light aim assist bends them onto the rival when they are within 7° of the crosshair
+  - each round starts facing the rival; the only movement rule is a 10 m minimum so the ships don't overlap
   - boost is a dash with a moment of invulnerability; abilities spend energy
 - **Attach to:** Player 1 (Duel Ship Green) and Player 2 (Duel Ship Orange).
 
 ### DuelCamera.cs
-- **Purpose:** each player's own chase camera (one half of the split screen), behind their ship and looking past it at the opponent.
+- **Purpose:** each player's own chase camera (one half of the split screen), behind their ship and turning with it. It is not locked onto the opponent.
 - **Attach to:** Player 1 Camera (left half) and Player 2 Camera (right half).
 
 ### DuelManager.cs
@@ -442,6 +444,9 @@ In Endless Run, the keyboard and any gamepad control the ship.
 - Builds materials (the palette, the Crystal Glass shader material and the power-pod cores), model imports, every prefab, and the Duel Ship data.
 - Removes version 1 assets that are no longer used: old ships, the fuel and ammo pickups, ship select, zones and the hangar.
 - Menu: **Tools > OutDrift > Build Everything**.
+
+### StartFromMainMenu.cs
+- Makes Play in the editor always start from the Main Menu, whichever scene is open; Unity returns to your scene when you stop. Toggle with **Tools > OutDrift > Play From Main Menu**.
 
 ### OutDriftUiArt.cs (part 3)
 - Draws the UI sprites in code into `Assets/_Project/UI/Generated`: Menu Rail (the full-height main-menu column with stepped rails), Panel Frame, Button Frame, Button Selected, Glow Line, Grid, Streak and Soft Dot. It also creates the TextMesh Pro assets for Orbitron (titles, buttons) and Rajdhani (labels).

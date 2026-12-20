@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &8327845138492634860
+--- !u!1 &6676531113001243678
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,10 +8,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4880894946039059365}
-  - component: {fileID: 342852450953571934}
-  - component: {fileID: 8433478708007468108}
-  - component: {fileID: 5170055050994706522}
+  - component: {fileID: 7111916356665070885}
+  - component: {fileID: 1001962739887239883}
+  - component: {fileID: 6031145890952380053}
+  - component: {fileID: 8281196983570902523}
   m_Layer: 8
   m_Name: Hunter Drone
   m_TagString: Untagged
@@ -19,29 +19,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4880894946039059365
+--- !u!4 &7111916356665070885
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8327845138492634860}
+  m_GameObject: {fileID: 6676531113001243678}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4217104294889782898}
+  - {fileID: 6447967598954248160}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!54 &342852450953571934
+--- !u!54 &1001962739887239883
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8327845138492634860}
+  m_GameObject: {fileID: 6676531113001243678}
   serializedVersion: 5
   m_Mass: 1
   m_LinearDamping: 0
@@ -62,13 +62,13 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!135 &8433478708007468108
+--- !u!135 &6031145890952380053
 SphereCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8327845138492634860}
+  m_GameObject: {fileID: 6676531113001243678}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -83,13 +83,13 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.6
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &5170055050994706522
+--- !u!114 &8281196983570902523
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8327845138492634860}
+  m_GameObject: {fileID: 6676531113001243678}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c42c2214184e66a45ad8e0f25da20439, type: 3}
@@ -108,14 +108,14 @@ MonoBehaviour:
   shotsPerSecond: 3
   shotDamage: 1
   shootRange: 120
-  explosionPrefab: {fileID: 1471956902247326012, guid: 12e579a2738445e438b9ab85e54cc85b, type: 3}
---- !u!1001 &4399053106131802521
+  explosionPrefab: {fileID: 1446904643667467549, guid: 12e579a2738445e438b9ab85e54cc85b, type: 3}
+--- !u!1001 &6841373704834256907
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 4880894946039059365}
+    m_TransformParent: {fileID: 7111916356665070885}
     m_Modifications:
     - target: {fileID: -8986380521322421084, guid: 50f7dd8217f115342b40ef0809d6bc24, type: 3}
       propertyPath: m_Layer
@@ -198,8 +198,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 50f7dd8217f115342b40ef0809d6bc24, type: 3}
---- !u!4 &4217104294889782898 stripped
+--- !u!4 &6447967598954248160 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 50f7dd8217f115342b40ef0809d6bc24, type: 3}
-  m_PrefabInstance: {fileID: 4399053106131802521}
+  m_PrefabInstance: {fileID: 6841373704834256907}
   m_PrefabAsset: {fileID: 0}

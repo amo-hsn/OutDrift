@@ -857,12 +857,17 @@ public static partial class OutDriftBuilder
 
     static void BuildEnemies()
     {
-        // Drone: small wave enemy, one shot kills it.
+        // Drone: small wave enemy, two shots kill it. Fires single shots from its nose.
         GameObject go = Make("Enemy Drone", "Enemies", "Enemy Drone");
         Kinematic(go);
         AddCol<SphereCollider>(go, true).radius = 1.9f;
-        EnemyHealth(go, 1f, 50, "Explosion Small", DeathMode.ReturnToPool);
-        Set(go.AddComponent<EnemyAI>(), "type", EnemyType.Drone);
+        EnemyHealth(go, 2f, 50, "Explosion Small", DeathMode.ReturnToPool);
+        var droneAi = go.AddComponent<EnemyAI>();
+        Set(droneAi, "type", EnemyType.Drone);
+        Set(droneAi, "shotPrefab", P("Enemy Shot"));
+        Set(droneAi, "fireInterval", 2.4f);
+        Set(droneAi, "shotDamage", 6f);
+        Set(droneAi, "engageSpeed", 11f);
         Loot(go, 0.25f, new Vector2Int(1, 1), 0.04f);
         var d = go.AddComponent<DamageOnContact>();
         Set(d, "damage", 10f);
@@ -918,7 +923,9 @@ public static partial class OutDriftBuilder
         Set(ai, "type", EnemyType.Gunship);
         Set(ai, "shotPrefab", P("Enemy Shot"));
         Set(ai, "muzzles", new Object[] { Find(go.transform, "Muzzle Top") });
-        Set(ai, "fireInterval", 2.2f);
+        Set(ai, "fireInterval", 2.4f);
+        Set(ai, "shotDamage", 7f);
+        Set(ai, "engageSpeed", 6f);
         Loot(go, 1f, new Vector2Int(3, 4), 1f, 0.3f);
         d = go.AddComponent<DamageOnContact>();
         Set(d, "damage", 30f);

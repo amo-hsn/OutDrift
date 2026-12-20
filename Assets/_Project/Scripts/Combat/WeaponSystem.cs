@@ -46,8 +46,23 @@ public class WeaponSystem : MonoBehaviour
     public float FireRateMultiplier { get; set; } = 1f;
     /// <summary>Versus sets this every frame to the distance to the opponent.</summary>
     public float AimDistance { get => aimDistance; set => aimDistance = Mathf.Max(5f, value); }
+    /// <summary>Versus: a light aim assist. When this target is within AssistAngle of the nose,
+    /// shots fly at it instead of straight ahead.</summary>
+    public Transform AssistTarget { get; set; }
+    public float AssistAngle { get; set; }
     /// <summary>The point every shot flies toward. The HUD draws the crosshair here.</summary>
-    public Vector3 AimPoint => transform.position + transform.forward * aimDistance;
+    public Vector3 AimPoint
+    {
+        get
+        {
+            if (AssistTarget != null && AssistAngle > 0f)
+            {
+                Vector3 to = AssistTarget.position - transform.position;
+                if (to.sqrMagnitude > 1f && Vector3.Angle(transform.forward, to) <= AssistAngle) return AssistTarget.position;
+            }
+            return transform.position + transform.forward * aimDistance;
+        }
+    }
 
     private Health health;
     private bool triggerHeld;

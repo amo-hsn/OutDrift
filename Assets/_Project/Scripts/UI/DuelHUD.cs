@@ -8,7 +8,8 @@ using UnityEngine.UI;
 // PURPOSE: The Versus screen overlay. Each half shows its player's hull bar,
 //          energy bar with three cost marks (30 / 60 / 100), the three
 //          ability names lit up when affordable, the boost-ready bar and
-//          the player's own crosshair. The centre shows the round timer, round-win
+//          the player's own crosshair, and a rival marker (over the rival, or at
+//          the screen edge with an arrow and the distance when they are out of view). The centre shows the round timer, round-win
 //          pips for both players, countdown text, and the Pause and
 //          Results panels.
 // ATTACH TO: UI > Duel HUD Canvas (VersusArena), Screen Space - Overlay.
@@ -26,6 +27,10 @@ public class DuelHUD : MonoBehaviour
         public Image dashFill;
         public RectTransform crosshair;
         public Camera camera;
+        [Tooltip("Marks where the rival is: over them when visible, at the screen edge with an arrow when not.")]
+        public RectTransform rivalMarker;
+        public RectTransform rivalArrow;
+        public TMP_Text rivalDistance;
         public Image[] roundPips = new Image[2];
     }
 
@@ -75,6 +80,46 @@ public class DuelHUD : MonoBehaviour
         if (centerText != null && Time.unscaledTime > centerHideAt) centerText.text = "";
     }
 
+    /// <summary>Places the rival marker on this player's half of the screen.</summary>
+    void UpdateRivalMarker(Side ui, DuelManager.Fighter f)
+    {
+        if (ui.rivalMarker == null || ui.camera == null) return;
+        Transform rival = f.ship.Opponent;
+        bool show = rival != null && rival.gameObject.activeInHierarchy && (f.health == null || !f.health.IsDead);
+        ui.rivalMarker.gameObject.SetActive(show);
+        if (!show) return;
+
+        Rect r = ui.camera.pixelRect;
+        Vector3 sp = ui.camera.WorldToScreenPoint(rival.position + Vector3.up * 1.5f);
+        Vector2 centre = r.center;
+        Vector2 p = new Vector2(sp.x, sp.y);
+        if (sp.z < 0f) p = centre - (p - centre);               // behind the camera: mirror it
+        Rect inner = new Rect(r.x + 40f, r.y + 40f, r.width - 80f, r.height - 80f);
+        bool onScreen = sp.z > 0f && inner.Contains(p);
+
+        if (onScreen)
+        {
+            ui.rivalMarker.position = p;
+            ui.rivalMarker.localRotation = Quaternion.identity;
+            if (ui.rivalArrow != null) ui.rivalArrow.gameObject.SetActive(false);
+        }
+        else
+        {
+            Vector2 dir = (p - centre).sqrMagnitude > 1f ? (p - centre).normalized : Vector2.down;
+            // Push the point out from the centre until it touches the inner rectangle's edge.
+            float tx = Mathf.Abs(dir.x) > 0.001f ? (inner.width * 0.5f) / Mathf.Abs(dir.x) : float.MaxValue;
+            float ty = Mathf.Abs(dir.y) > 0.001f ? (inner.height * 0.5f) / Mathf.Abs(dir.y) : float.MaxValue;
+            ui.rivalMarker.position = centre + dir * Mathf.Min(tx, ty);
+            ui.rivalMarker.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
+            if (ui.rivalArrow != null) ui.rivalArrow.gameObject.SetActive(true);
+        }
+        if (ui.rivalDistance != null)
+        {
+            ui.rivalDistance.text = Mathf.RoundToInt(Vector3.Distance(f.ship.transform.position, rival.position)) + " m";
+            ui.rivalDistance.rectTransform.rotation = Quaternion.identity;
+        }
+    }
+
     void UpdateSide(Side ui, DuelManager.Fighter f)
     {
         if (f.ship == null) return;
@@ -90,6 +135,8 @@ public class DuelHUD : MonoBehaviour
             ui.crosshair.gameObject.SetActive(show);
             ui.crosshair.position = new Vector3(sp.x, sp.y, 0f);
         }
+
+        UpdateRivalMarker(ui, f);
 
         ShipData d = f.ship.Data;
         if (d != null)

@@ -2,15 +2,19 @@ using UnityEngine;
 
 // =============================================================
 // EnemyAI
-// PURPOSE: Behaviour for the four normal enemies (pick one in Type):
-//   Drone:    flies straight at the player in a group, 1.2x world speed, with a weave.
-//   Fighter:  holds 60 m ahead, slides toward the player and fires slow
-//             shots every 1.2 s; flies away after 10 s.
-//   Kamikaze: stops 80 m ahead, glows red for 1 s (the warning), then dives
-//             at the player's last position at 2x speed.
-//   Gunship:  big and slow; holds 85 m ahead, sways side to side and fires
-//             a fan of 5 shots every 2 s; flies away after 16 s.
-//   Each enemy flies in its formation offset, so waves keep their V or line shape.
+// PURPOSE: Behaviour for the four normal enemies (pick one in Type).
+//   Enemies that ENGAGE fly in, take up a spot in front of the player and
+//   stay in the fight until they are destroyed: they keep moving between
+//   new spots around the player (so they are not sitting targets), turn to
+//   face the player and shoot at them. They never fly away.
+//   Drone:    small and fast. Most drones of a wave sweep through in
+//             formation and fire once on the way; 2 or 3 per wave are picked
+//             by the WaveDirector to stay and engage.
+//   Fighter:  engages at 40-65 m, darts between spots, fires twin shots.
+//   Kamikaze: stops 80 m ahead, glows (the warning), then dives at the
+//             player's last position at 2x speed.
+//   Gunship:  big and slow; engages further back (70-85 m) and fires a fan of shots.
+//   Shots aim at the player with a little scatter, so moving dodges them.
 // ATTACH TO: Enemy Drone, Enemy Fighter, Enemy Kamikaze and Enemy Gunship prefab roots.
 // NEEDS: Health (team Enemy), a trigger Collider, Rigidbody (Is Kinematic ON),
 //        LootDrop (what it leaves behind). LAYER: Enemy.
@@ -19,21 +23,28 @@ public class EnemyAI : MonoBehaviour
 {
     [SerializeField] private EnemyType type = EnemyType.Drone;
 
-    [Header("Shooting (Fighter, Gunship)")]
+    [Header("Shooting")]
     [SerializeField] private GameObject shotPrefab;
+    [Tooltip("Where shots leave the ship. Empty = from the ship's nose.")]
     [SerializeField] private Transform[] muzzles = new Transform[0];
-    [SerializeField] private float fireInterval = 1.2f;
+    [SerializeField] private float fireInterval = 1.4f;
     [SerializeField] private float shotDamage = 10f;
+    [Tooltip("Metres of random scatter around the player's position, so shots can be dodged.")]
+    [SerializeField] private float aimScatter = 1.6f;
 
     [Header("Drone")]
     [SerializeField] private float droneSpeedMultiplier = 1.2f;
     [SerializeField] private float droneMinSpeed = 25f;
     [SerializeField] private float weaveAmount = 1.5f;
 
-    [Header("Fighter")]
-    [SerializeField] private float holdDistance = 60f;
-    [SerializeField] private float slideSpeed = 6f;
-    [SerializeField] private float stayTime = 10f;
+    [Header("Engage (staying enemies)")]
+    [Tooltip("Distance ahead of the player that engaging enemies keep (random between x and y).")]
+    [SerializeField] private Vector2 engageRange = new Vector2(40f, 65f);
+    [SerializeField] private float engageSpeed = 14f;
+    [Tooltip("Seconds before an engaging enemy picks a new spot (random between x and y).")]
+    [SerializeField] private Vector2 repositionTime = new Vector2(1.8f, 3.5f);
+    [Tooltip("How far beyond the player's flight box an engaging enemy may roam.")]
+    [SerializeField] private Vector2 roamMargin = new Vector2(2f, 1.5f);
 
     [Header("Kamikaze")]
     [SerializeField] private float stopDistance = 80f;
@@ -42,15 +53,13 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private Light warningLight;
 
     [Header("Gunship")]
-    [SerializeField] private float gunshipHold = 85f;
-    [SerializeField] private float gunshipStay = 16f;
     [SerializeField, Min(1)] private int fanShots = 5;
     [SerializeField] private float fanAngle = 32f;
 
     [Header("Recycling")]
     [SerializeField] private float despawnZ = -40f;
 
-    private enum State { Approach, Hold, Charge, Dive, Leave }
+    private enum State { Approach, Engage, Charge, Dive }
 
     private Rigidbody rb;
     private Health health;
@@ -58,10 +67,17 @@ public class EnemyAI : MonoBehaviour
     private float stateTimer;
     private float nextShot;
     private float weaveSeed;
+    private bool stays;
+    private bool firedPass;
     private Vector3 diveDirection;
-    private Vector3 basePos;
+    private Vector3 spot;
+    private Vector3 velocity;
 
     private Transform Player => GameManager.Instance != null ? GameManager.Instance.PlayerTransform : null;
+    private EndlessShipController PlayerShip => GameManager.Instance != null ? GameManager.Instance.Player : null;
+
+    /// <summary>True for enemies that stay in the fight (the WaveDirector waits for these).</summary>
+    public bool Stays => stays;
 
     void Awake()
     {
@@ -79,13 +95,24 @@ public class EnemyAI : MonoBehaviour
     {
         state = State.Approach;
         stateTimer = 0f;
-        nextShot = Time.time + Random.Range(0.5f, fireInterval);
+        velocity = Vector3.zero;
+        firedPass = false;
+        nextShot = Time.time + Random.Range(0.8f, fireInterval + 0.8f);
         weaveSeed = Random.Range(0f, 10f);
+        // Fighters and Gunships always stay; drones only when the WaveDirector says so.
+        stays = type == EnemyType.Fighter || type == EnemyType.Gunship;
+        if (type == EnemyType.Gunship) engageRange = new Vector2(70f, 85f);
         if (warningLight != null) warningLight.enabled = false;
     }
 
     /// <summary>The WaveDirector gives every member of a formation the same seed so they weave together.</summary>
     public void SetGroupSeed(float seed) => weaveSeed = seed;
+
+    /// <summary>Makes a drone stay and fight instead of sweeping through.</summary>
+    public void SetStays(bool value)
+    {
+        if (type == EnemyType.Drone) stays = value;
+    }
 
     void FixedUpdate()
     {
@@ -96,10 +123,8 @@ public class EnemyAI : MonoBehaviour
 
         switch (type)
         {
-            case EnemyType.Drone: pos = UpdateDrone(pos, world, dt); break;
-            case EnemyType.Fighter: pos = UpdateFighter(pos, world, dt); break;
             case EnemyType.Kamikaze: pos = UpdateKamikaze(pos, world, dt); break;
-            case EnemyType.Gunship: pos = UpdateGunship(pos, world, dt); break;
+            default: pos = stays ? UpdateEngager(pos, world, dt) : UpdateSweeper(pos, world, dt); break;
         }
 
         if (rb != null) rb.MovePosition(pos);
@@ -108,43 +133,78 @@ public class EnemyAI : MonoBehaviour
         if (pos.z < despawnZ || Mathf.Abs(pos.y) > 80f || Mathf.Abs(pos.x) > 120f) ObjectPool.Release(gameObject);
     }
 
-    Vector3 UpdateDrone(Vector3 pos, float world, float dt)
+    // ---------------- sweeping drones: fly through in formation, fire once ----------------
+    Vector3 UpdateSweeper(Vector3 pos, float world, float dt)
     {
         float speed = Mathf.Max(droneMinSpeed, world * droneSpeedMultiplier);
         pos.z -= speed * dt;
         pos.x += Mathf.Sin((Time.time + weaveSeed) * 2f) * weaveAmount * dt;
+        Transform p = Player;
+        if (!firedPass && p != null && pos.z < 110f && pos.z > 45f && Time.time >= nextShot)
+        {
+            firedPass = true;
+            Shoot(p);
+        }
+        FaceDirection(Vector3.back, 4f);
         return pos;
     }
 
-    Vector3 UpdateFighter(Vector3 pos, float world, float dt)
+    // ---------------- engaging enemies: take a spot ahead of the player and fight ----------------
+    Vector3 UpdateEngager(Vector3 pos, float world, float dt)
     {
         Transform p = Player;
         switch (state)
         {
             case State.Approach:
-                pos.z -= Mathf.Max(world, 20f) * 1.5f * dt;
-                if (pos.z <= holdDistance) { state = State.Hold; stateTimer = stayTime; }
+            {
+                pos.z -= Mathf.Max(world, 20f) * 1.4f * dt;
+                if (type == EnemyType.Drone) pos.x += Mathf.Sin((Time.time + weaveSeed) * 2f) * weaveAmount * dt;
+                if (pos.z <= engageRange.y)
+                {
+                    state = State.Engage;
+                    PickSpot(pos);
+                }
+                FaceDirection(p != null ? p.position - pos : Vector3.back, 4f);
                 break;
-            case State.Hold:
-                pos.z = Mathf.MoveTowards(pos.z, holdDistance, 20f * dt);
+            }
+            case State.Engage:
+            {
+                stateTimer -= dt;
+                if (stateTimer <= 0f || (spot - pos).sqrMagnitude < 1f) PickSpot(pos);
+                Vector3 wanted = Vector3.ClampMagnitude(spot - pos, 1f) * engageSpeed;
+                velocity = Vector3.Lerp(velocity, wanted, 1f - Mathf.Exp(-3f * dt));
+                pos += velocity * dt;
+                pos.z = Mathf.Max(pos.z, 25f);      // never ram into the player's face
                 if (p != null)
                 {
-                    pos.x = Mathf.MoveTowards(pos.x, p.position.x, slideSpeed * dt);
-                    pos.y = Mathf.MoveTowards(pos.y, p.position.y, slideSpeed * 0.7f * dt);
+                    FaceDirection(p.position - pos, 5f);
+                    if (type == EnemyType.Gunship) TryShootFan(p);
+                    else TryShoot(p);
                 }
-                TryShoot(p);
-                stateTimer -= dt;
-                if (stateTimer <= 0f) state = State.Leave;
                 break;
-            case State.Leave:
-                pos += new Vector3(Mathf.Sign(pos.x + 0.01f) * 25f, 18f, 15f) * dt;
-                if (pos.z > 300f || Mathf.Abs(pos.x) > 100f) ObjectPool.Release(gameObject);
-                break;
+            }
         }
-        FaceDirection(p != null ? p.position - pos : Vector3.back);
         return pos;
     }
 
+    void PickSpot(Vector3 from)
+    {
+        EndlessShipController ship = PlayerShip;
+        Vector2 box = ship != null ? ship.BoxHalfSize : new Vector2(12f, 7f);
+        float cy = ship != null ? ship.BoxCenterY : 0f;
+        Transform p = Player;
+        // Mostly near the player's current line, so the enemy stays in frame and in the way.
+        float px = p != null ? p.position.x : 0f, py = p != null ? p.position.y : cy;
+        float x = Mathf.Lerp(Random.Range(-box.x, box.x), px, 0.45f);
+        float y = Mathf.Lerp(Random.Range(cy - box.y, cy + box.y), py, 0.45f);
+        x = Mathf.Clamp(x, -box.x - roamMargin.x, box.x + roamMargin.x);
+        y = Mathf.Clamp(y, cy - box.y - roamMargin.y, cy + box.y + roamMargin.y);
+        spot = new Vector3(x, y, Random.Range(engageRange.x, engageRange.y));
+        stateTimer = Random.Range(repositionTime.x, repositionTime.y);
+        if (type == EnemyType.Gunship) stateTimer *= 1.6f;
+    }
+
+    // ---------------- kamikaze ----------------
     Vector3 UpdateKamikaze(Vector3 pos, float world, float dt)
     {
         Transform p = Player;
@@ -153,13 +213,12 @@ public class EnemyAI : MonoBehaviour
             case State.Approach:
                 pos.z -= Mathf.Max(world, 20f) * 1.4f * dt;
                 if (pos.z <= stopDistance) { state = State.Charge; stateTimer = chargeTime; }
-                FaceDirection(Vector3.back);
+                FaceDirection(Vector3.back, 4f);
                 break;
             case State.Charge:
-                // Keep pace with the course while glowing: this is the player's warning.
                 stateTimer -= dt;
                 if (warningLight != null) warningLight.enabled = Mathf.Repeat(Time.time * 10f, 1f) > 0.4f;
-                if (p != null) FaceDirection(p.position - pos);
+                if (p != null) FaceDirection(p.position - pos, 6f);
                 if (stateTimer <= 0f)
                 {
                     diveDirection = p != null ? (p.position - pos).normalized : Vector3.back;
@@ -174,36 +233,36 @@ public class EnemyAI : MonoBehaviour
         return pos;
     }
 
-    Vector3 UpdateGunship(Vector3 pos, float world, float dt)
+    // ---------------- shooting ----------------
+    void TryShoot(Transform target)
     {
-        Transform p = Player;
-        switch (state)
-        {
-            case State.Approach:
-                pos.z -= Mathf.Max(world, 20f) * 1.2f * dt;
-                if (pos.z <= gunshipHold) { state = State.Hold; stateTimer = gunshipStay; basePos = pos; }
-                break;
-            case State.Hold:
-                pos.z = Mathf.MoveTowards(pos.z, gunshipHold, 15f * dt);
-                pos.x = basePos.x + Mathf.Sin((Time.time + weaveSeed) * 0.6f) * 6f;
-                pos.y = basePos.y + Mathf.Sin((Time.time + weaveSeed) * 0.9f) * 2f;
-                TryShootFan(p);
-                stateTimer -= dt;
-                if (stateTimer <= 0f) state = State.Leave;
-                break;
-            case State.Leave:
-                pos += new Vector3(0f, 10f, 20f) * dt;
-                if (pos.z > 320f) ObjectPool.Release(gameObject);
-                break;
-        }
-        FaceDirection(Vector3.back);
-        return pos;
+        if (target == null || shotPrefab == null || Time.time < nextShot) return;
+        nextShot = Time.time + fireInterval * Random.Range(0.85f, 1.2f);
+        Shoot(target);
+    }
+
+    void Shoot(Transform target)
+    {
+        if (shotPrefab == null) return;
+        Vector3 aimAt = target.position + Random.insideUnitSphere * aimScatter;
+        if (muzzles == null || muzzles.Length == 0) Fire(transform.position + transform.forward * 2f, aimAt);
+        else foreach (Transform m in muzzles) if (m != null) Fire(m.position, aimAt);
+        AudioManager.Play(Sfx.EnemyShot);
+    }
+
+    void Fire(Vector3 from, Vector3 aimAt)
+    {
+        Vector3 dir = aimAt - from;
+        if (dir.sqrMagnitude < 0.01f) return;
+        GameObject go = ObjectPool.Get(shotPrefab, from, Quaternion.LookRotation(dir));
+        Projectile shot = go != null ? go.GetComponent<Projectile>() : null;
+        if (shot != null) shot.Launch(gameObject, Team.Enemy, shotDamage);
     }
 
     void TryShootFan(Transform target)
     {
         if (target == null || shotPrefab == null || Time.time < nextShot) return;
-        nextShot = Time.time + fireInterval;
+        nextShot = Time.time + fireInterval * Random.Range(0.9f, 1.15f);
         foreach (Transform m in muzzles)
         {
             if (m == null) continue;
@@ -219,26 +278,12 @@ public class EnemyAI : MonoBehaviour
         AudioManager.Play(Sfx.EnemyShot);
     }
 
-    void TryShoot(Transform target)
-    {
-        if (target == null || shotPrefab == null || Time.time < nextShot) return;
-        nextShot = Time.time + fireInterval;
-        foreach (Transform m in muzzles)
-        {
-            if (m == null) continue;
-            GameObject go = ObjectPool.Get(shotPrefab, m.position, Quaternion.LookRotation(target.position - m.position));
-            Projectile shot = go != null ? go.GetComponent<Projectile>() : null;
-            if (shot != null) shot.Launch(gameObject, Team.Enemy, shotDamage);
-        }
-        AudioManager.Play(Sfx.EnemyShot);
-    }
-
-    void FaceDirection(Vector3 dir)
+    void FaceDirection(Vector3 dir, float rate)
     {
         if (dir.sqrMagnitude < 0.01f) return;
         Quaternion want = Quaternion.LookRotation(dir);
         Quaternion now = rb != null ? rb.rotation : transform.rotation;
-        Quaternion next = Quaternion.Slerp(now, want, 1f - Mathf.Exp(-4f * Time.fixedDeltaTime));
+        Quaternion next = Quaternion.Slerp(now, want, 1f - Mathf.Exp(-rate * Time.fixedDeltaTime));
         if (rb != null) rb.MoveRotation(next);
         else transform.rotation = next;
     }

@@ -52,16 +52,16 @@
 
 ### Multiplayer
 - Two identical ships, green and orange: same health, gun and abilities.
-- Free movement around your rival, with no fixed distance. Each player has their own camera and crosshair.
+- Free flight: nothing is locked onto your rival. Fly forward to close in, turn to line up a shot (a light aim assist helps when they are almost in the crosshair). Each player has their own chase camera, crosshair and a marker that shows where the rival is.
 - Energy comes from landing hits, taking damage and collecting crystals. It pays for **Homing Missiles** (30), **Shield** (60) and **Cluster Bomb** (100).
 
 ### Controls
 
 | Action | Endless Run | Player 1 (green) | Player 2 (orange) | Gamepad |
 |---|---|---|---|---|
-| Move | W A S D | W A S D | I J K L | Left stick |
-| Close in / back off | n/a | Q / E | U / O | Right stick / LB, RB |
-| Fire | F | F | H | RT |
+| Move / fly | W A S D (or steer with the mouse) | W / S forward and back, A / D turn | I / K forward and back, J / L turn | Left stick |
+| Climb / dive | n/a | Q / E | U / O | Right stick / LB, RB |
+| Fire | Space or left click | F | H | RT |
 | Boost | Left Shift | G | ; | A |
 | Abilities | n/a | Z / X / C | B / N / M | X / Y / B |
 | Pause | Esc | Esc | Esc | Start |

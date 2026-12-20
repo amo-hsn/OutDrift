@@ -37,15 +37,15 @@ Steps 1–3 are all you need to play.
    - **Shop:** spend crystals on Health Plating, Weapon Core and Power Cells.
    - **Controls:** what every key does.
    - **Quit**
-3. Any scene can be played on its own. EndlessRun skips the story when it isn't started from the menu.
+3. Pressing Play always starts from the Main Menu, whichever scene is open (Tools > OutDrift > Play From Main Menu turns this off, so a scene can be tested on its own; EndlessRun then skips the story).
 
 **Controls**
 
 | Action | Endless Run | Player 1 (green) | Player 2 (orange) | Gamepad |
 |---|---|---|---|---|
-| Move | W A S D | W A S D | I J K L | Left stick |
-| Close in / back off | n/a | Q / E | U / O | Right stick, LB / RB |
-| Fire | F | F | H | RT |
+| Move / fly | W A S D (or steer with the mouse) | W / S forward and back, A / D turn | I / K forward and back, J / L turn | Left stick |
+| Climb / dive | n/a | Q / E | U / O | Right stick, LB / RB |
+| Fire | Space or left click | F | H | RT |
 | Boost / dash | Left Shift | G | ; | A |
 | Abilities (energy 30 / 60 / 100) | n/a | Z / X / C | B / N / M | X / Y / B |
 | Pause | Esc, or the button in the top right | Esc | Esc | Start |
@@ -239,7 +239,7 @@ UI
 | Wave 5 | "WAVE 5 · FLAGSHIP 2187", boss health bar; destroy the 3 red glows; 20 crystals + 2 pods |
 | Health reaches 0 | "SHIP LOST" results with wave, distance, score, crystals; best score saves |
 | Shop | Prices 50 / 60 / 40; buying without enough crystals shows a message |
-| Multiplayer | Q / U close in, ships stop 10 m apart; F / H damage the other ship equally |
+| Multiplayer | W / I fly forward and close the distance; A D / J L turn freely; F / H damage the other ship equally |
 | Spend energy | Z / B missiles at 30, X / N shield at 60, C / M cluster bomb at 100 |
 | Round time-out | Higher health % wins; first to 2 rounds wins; Rematch / Main Menu |
 

@@ -9,9 +9,11 @@ using UnityEngine;
 //          rhythm instead of random clutter:
 //            enemy WAVE  ->  short breather  ->  designed OBSTACLE LAYOUT  ->  next wave
 //          Every 5th wave is the boss.
-//          Waves 1 to 9 are hand-written (drone V, drone lines, fighters,
-//          kamikazes, gunships ...). After wave 10 the list repeats with
-//          tougher enemies (+35% health per cycle).
+//          Waves 1 to 9 are hand-written and arrive in stages (drone Vs and
+//          lines, fighters, kamikazes, gunships ...). Fighters, Gunships and
+//          2-3 drones of every drone group stay and fight until destroyed;
+//          a wave ends only when all its enemies are gone. After wave 10 the
+//          list repeats with more enemies per group and +35% health per cycle.
 //          Obstacle layouts are planned set pieces built from war ruins:
 //          Cruiser Crossing, Gate Run, Minefield, Wall Breach, Debris Belt,
 //          Meteor Shower and Crystal Canyon. Crystals are collected in safe,
@@ -69,7 +71,10 @@ public class WaveDirector : MonoBehaviour
     [Header("Pacing")]
     [SerializeField] private float spawnZ = 260f;
     [SerializeField] private float breather = 1.5f;
-    [SerializeField] private float waveTimeout = 32f;
+    [Tooltip("Safety net: a wave ends after this many seconds even if enemies are left (they keep fighting).")]
+    [SerializeField] private float waveTimeout = 150f;
+    [Tooltip("At most this many enemies fight the player at once; later groups wait for room.")]
+    [SerializeField, Min(1)] private int maxEngaged = 7;
     [SerializeField, Min(2)] private int bossEvery = 5;
     [SerializeField] private float healthGrowthPerCycle = 0.35f;
     [SerializeField, Min(0)] private int bossCrystals = 20;
@@ -166,60 +171,94 @@ public class WaveDirector : MonoBehaviour
     }
 
     // ------------------------------------------------------------ enemy waves
+    // Each wave arrives in stages. Fighters and Gunships always stay and fight until destroyed; most
+    // drones sweep through in formation (firing once), but 2 or 3 of each drone group stay as well.
+    // The next stage waits until there is room (at most maxEngaged fighting at once), and the wave
+    // only ends when every enemy is gone, so nothing just flies off screen.
     IEnumerator EnemyWave(int n)
     {
         live.Clear();
         int k = (n - 1) % (bossEvery * 2) + 1;                 // 1..10 (5 and 10 are bosses)
-        float scale = 1f + (n - 1) / (bossEvery * 2) * healthGrowthPerCycle;
+        int cycle = (n - 1) / (bossEvery * 2);                 // 0 for waves 1-9, 1 for 11-19 ...
+        float scale = 1f + cycle * healthGrowthPerCycle;
+        int more = cycle;                                      // every cycle adds enemies to each group
         float cy = BoxY;
 
         switch (k)
         {
             case 1:
-                Formation(dronePrefab, "V", 5, new Vector2(0f, cy + 1f), scale);
+                Formation(dronePrefab, "V", 5 + more, new Vector2(0f, cy + 1f), scale, 2);
+                yield return Stage(4f);
+                Formation(dronePrefab, "Line", 5 + more, new Vector2(0f, cy - 2f), scale, 1);
                 break;
             case 2:
-                Formation(dronePrefab, "Line", 5, new Vector2(0f, cy + 3.5f), scale);
-                yield return new WaitForSeconds(1.8f);
-                Formation(dronePrefab, "Line", 5, new Vector2(0f, cy - 3.5f), scale);
-                break;
-            case 3:
-                Formation(dronePrefab, "V", 5, new Vector2(Rand(-4f, 4f), cy), scale);
-                yield return new WaitForSeconds(1.5f);
+                Formation(dronePrefab, "Line", 6 + more, new Vector2(0f, cy + 3.5f), scale, 2);
+                yield return Stage(1.8f);
+                Formation(dronePrefab, "Line", 6 + more, new Vector2(0f, cy - 3.5f), scale, 1);
+                yield return Stage(5f);
                 Formation(fighterPrefab, "Pair", 2, new Vector2(0f, cy + 2f), scale);
                 break;
+            case 3:
+                Formation(dronePrefab, "V", 7 + more, new Vector2(Rand(-4f, 4f), cy), scale, 2);
+                yield return Stage(2f);
+                Formation(fighterPrefab, "Line", 3 + more, new Vector2(0f, cy + 2f), scale);
+                yield return Stage(6f);
+                Formation(dronePrefab, "V", 5 + more, new Vector2(0f, cy - 2f), scale, 2);
+                break;
             case 4:
-                Formation(kamikazePrefab, "Pair", 2, new Vector2(0f, cy), scale);
-                yield return new WaitForSeconds(2f);
-                Formation(dronePrefab, "Line", 6, new Vector2(0f, cy + Rand(-3f, 3f)), scale);
+                Formation(kamikazePrefab, "Line", 3 + more, new Vector2(0f, cy), scale);
+                yield return Stage(2f);
+                Formation(dronePrefab, "Line", 7 + more, new Vector2(0f, cy + Rand(-3f, 3f)), scale, 2);
+                yield return Stage(4f);
+                Formation(fighterPrefab, "Pair", 2, new Vector2(0f, cy - 2f), scale);
+                yield return Stage(3f);
+                Formation(kamikazePrefab, "Pair", 2, new Vector2(0f, cy + 2f), scale);
                 break;
             case 6:
                 Formation(gunshipPrefab, "Single", 1, new Vector2(0f, cy + 3f), scale);
-                yield return new WaitForSeconds(2.5f);
-                Formation(dronePrefab, "V", 5, new Vector2(0f, cy - 2f), scale);
+                yield return Stage(2.5f);
+                Formation(dronePrefab, "V", 7 + more, new Vector2(0f, cy - 2f), scale, 2);
+                yield return Stage(5f);
+                Formation(fighterPrefab, "Pair", 2 + more, new Vector2(0f, cy + 2f), scale);
                 break;
             case 7:
-                Formation(fighterPrefab, "Line", 3, new Vector2(0f, cy + 2f), scale);
-                yield return new WaitForSeconds(3f);
-                Formation(kamikazePrefab, "Single", 1, new Vector2(Rand(-6f, 6f), cy), scale);
+                Formation(fighterPrefab, "Line", 4 + more, new Vector2(0f, cy + 2f), scale);
+                yield return Stage(3f);
+                Formation(kamikazePrefab, "Line", 3, new Vector2(Rand(-6f, 6f), cy), scale);
+                yield return Stage(4f);
+                Formation(dronePrefab, "V", 6 + more, new Vector2(0f, cy - 1f), scale, 2);
                 break;
             case 8:
-                Formation(dronePrefab, "V", 5, new Vector2(-6f, cy + 2f), scale);
-                yield return new WaitForSeconds(1f);
-                Formation(dronePrefab, "V", 5, new Vector2(6f, cy - 2f), scale);
-                yield return new WaitForSeconds(1.2f);
-                Formation(dronePrefab, "V", 5, new Vector2(0f, cy), scale);
+                Formation(dronePrefab, "V", 6 + more, new Vector2(-6f, cy + 2f), scale, 1);
+                yield return Stage(1f);
+                Formation(dronePrefab, "V", 6 + more, new Vector2(6f, cy - 2f), scale, 1);
+                yield return Stage(1.2f);
+                Formation(dronePrefab, "V", 6 + more, new Vector2(0f, cy), scale, 1);
+                yield return Stage(5f);
+                Formation(fighterPrefab, "Line", 3 + more, new Vector2(0f, cy + 3f), scale);
                 break;
             default:   // 9
                 Formation(gunshipPrefab, "Pair", 2, new Vector2(0f, cy + 3f), scale);
-                yield return new WaitForSeconds(3f);
-                Formation(fighterPrefab, "Pair", 2, new Vector2(0f, cy - 2f), scale);
+                yield return Stage(3f);
+                Formation(fighterPrefab, "Line", 3 + more, new Vector2(0f, cy - 2f), scale);
+                yield return Stage(4f);
+                Formation(kamikazePrefab, "Pair", 2, new Vector2(0f, cy), scale);
+                yield return Stage(3f);
+                Formation(dronePrefab, "V", 7 + more, new Vector2(0f, cy + 1f), scale, 3);
                 break;
         }
 
-        // The wave is over when every enemy is destroyed or has flown past (or after a timeout).
+        // The wave is over only when every enemy is destroyed (sweeping drones that fly past count as gone).
         float giveUp = Time.time + waveTimeout;
         while (Time.time < giveUp && AliveCount() > 0) yield return null;
+    }
+
+    /// <summary>Waits a little before the next group, and longer if too many enemies are already fighting.</summary>
+    IEnumerator Stage(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        float giveUp = Time.time + 20f;
+        while (EngagedCount() >= maxEngaged && Time.time < giveUp) yield return null;
     }
 
     int AliveCount()
@@ -229,10 +268,26 @@ public class WaveDirector : MonoBehaviour
         return n;
     }
 
-    void Formation(GameObject prefab, string shape, int count, Vector2 centre, float healthScale)
+    int EngagedCount()
+    {
+        int n = 0;
+        foreach (GameObject go in live)
+        {
+            if (go == null || !go.activeInHierarchy) continue;
+            EnemyAI ai = go.GetComponent<EnemyAI>();
+            if (ai != null && ai.Stays) n++;
+        }
+        return n;
+    }
+
+    /// <summary>Spawns a formation. "stayers" drones of it (picked at random) stay and fight.</summary>
+    void Formation(GameObject prefab, string shape, int count, Vector2 centre, float healthScale, int stayers = 0)
     {
         if (prefab == null) return;
         float seed = Rand(0f, 10f);
+        var picks = new List<int>();
+        for (int i = 0; i < count; i++) picks.Insert(UnityEngine.Random.Range(0, picks.Count + 1), i);
+        picks.RemoveRange(Mathf.Min(stayers, count), count - Mathf.Min(stayers, count));
         for (int i = 0; i < count; i++)
         {
             float side = i - (count - 1) * 0.5f;
@@ -241,7 +296,7 @@ public class WaveDirector : MonoBehaviour
             {
                 case "V": pos.x += side * 4f; pos.z += Mathf.Abs(side) * 7f; pos.y += Mathf.Abs(side) * 0.8f; break;
                 case "Line": pos.x += side * 4.2f; break;
-                case "Pair": pos.x = (i == 0 ? -1f : 1f) * 8f; pos.z += i * 6f; break;
+                case "Pair": pos.x = (i % 2 == 0 ? -1f : 1f) * 8f; pos.z += i * 6f; break;
                 case "Column": pos.z += i * 9f; break;
             }
             pos.x = Mathf.Clamp(pos.x, -Box.x, Box.x);
@@ -251,7 +306,11 @@ public class WaveDirector : MonoBehaviour
             Health h = go.GetComponent<Health>();
             if (h != null && h.BaseMax > 1f) h.SetMaxHealth(Mathf.Round(h.BaseMax * healthScale));
             EnemyAI ai = go.GetComponent<EnemyAI>();
-            if (ai != null) ai.SetGroupSeed(seed);
+            if (ai != null)
+            {
+                ai.SetGroupSeed(seed);
+                ai.SetStays(picks.Contains(i));
+            }
             live.Add(go);
         }
     }

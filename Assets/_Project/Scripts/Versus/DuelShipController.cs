@@ -2,15 +2,15 @@ using UnityEngine;
 
 // =============================================================
 // DuelShipController
-// PURPOSE: Flies a Versus ship. Movement is relative to the opponent:
-//          left / right circles around them, up / down rises and dives,
-//          Close In / Back Off flies straight toward or away from them.
-//          There is no fixed fighting distance: ships can close right in
-//          (they only cannot pass through each other) or fly apart to the
-//          edge of the arena. The nose turns toward the opponent at a limited
-//          speed, so a ship that strafes hard is harder to hit, and shots go
-//          where the crosshair points. Boost gives a short dash with a moment
-//          of invulnerability. The three abilities spend energy.
+// PURPOSE: Flies a Versus ship freely, like a plane: nothing is locked to
+//          the opponent. Forward (W / I) flies the ship forward along its
+//          nose (this is how you close the distance to your rival), back
+//          (S / K) brakes and reverses slowly, left / right (A D / J L) turn
+//          the ship, and Q E / U O climb and dive. Shots go where the nose
+//          points; a light aim assist bends them onto the rival only when the
+//          rival is almost in the crosshair. Ships cannot pass through each
+//          other and stay inside the arena. Boost gives a short dash forward
+//          with a moment of invulnerability. The three abilities spend energy.
 //          Player 1: W A S D, Q / E, G boost, F fire, Z X C abilities.
 //          Player 2: I J K L, U / O, ; boost, H fire, B N M abilities.
 // ATTACH TO: Player 1 and Player 2 (VersusArena, from the Duel Ship Green and
@@ -34,8 +34,14 @@ public class DuelShipController : MonoBehaviour
     [SerializeField] private float minDistance = 10f;
     [SerializeField] private float arenaRadius = 62f;
     [SerializeField] private Vector2 heightLimits = new Vector2(-14f, 28f);
-    [Tooltip("Degrees per second the nose turns toward the opponent.")]
-    [SerializeField] private float turnSpeed = 150f;
+    [Tooltip("Degrees per second the ship turns at full left / right.")]
+    [SerializeField] private float turnSpeed = 120f;
+    [Tooltip("Reverse speed as a fraction of forward speed.")]
+    [SerializeField, Range(0f, 1f)] private float reverseFactor = 0.45f;
+    [Tooltip("Climb / dive speed as a fraction of forward speed.")]
+    [SerializeField, Range(0f, 1f)] private float climbFactor = 0.6f;
+    [Tooltip("Shots bend onto the rival when they are within this many degrees of the nose.")]
+    [SerializeField] private float aimAssistAngle = 7f;
 
     [Header("Boost (dash)")]
     [SerializeField] private float dashMultiplier = 3f;
@@ -63,6 +69,8 @@ public class DuelShipController : MonoBehaviour
     private float dashEndTime;
     private float nextDashTime;
     private Vector3 dashDirection;
+    private float yaw;
+    private float turnInput;
 
     void Awake() => Cache();
 
@@ -91,6 +99,11 @@ public class DuelShipController : MonoBehaviour
         if (health != null) health.SetMaxHealth(data.maxHull);
         if (weapon != null) weapon.ConfigureFixed(data.fireRate, data.shotDamage);
         if (effects != null) effects.LockTarget = opponentShip;   // homing missiles chase the opponent
+        if (weapon != null)
+        {
+            weapon.AssistTarget = opponentShip;
+            weapon.AssistAngle = aimAssistAngle;
+        }
     }
 
     /// <summary>Puts the ship at a spawn point between rounds.</summary>
@@ -100,7 +113,11 @@ public class DuelShipController : MonoBehaviour
         rb.position = position;
         transform.position = position;
         nextDashTime = 0f;
-        FaceOpponent(true);
+        // Start each round facing the rival; after that the players steer freely.
+        Vector3 to = opponent != null ? opponent.position - position : Vector3.forward;
+        to.y = 0f;
+        yaw = to.sqrMagnitude > 0.01f ? Quaternion.LookRotation(to).eulerAngles.y : 0f;
+        rb.rotation = transform.rotation = Quaternion.Euler(0f, yaw, 0f);
     }
 
     void Update()
@@ -110,13 +127,15 @@ public class DuelShipController : MonoBehaviour
 
         Vector2 m = canAct ? input.Move : Vector2.zero;
         float depth = canAct ? input.Depth : 0f;
-        moveInput = new Vector3(m.x, m.y, depth);
+        turnInput = m.x;
+        // x unused, y = climb / dive (Q E, U O), z = forward / back (W S, I K).
+        moveInput = new Vector3(0f, depth, m.y);
 
         if (canAct && input.BoostPressed && Time.time >= nextDashTime) StartDash();
         if (weapon != null)
         {
             weapon.SetTrigger(canAct && input.FireHeld);
-            if (opponent != null) weapon.AimDistance = Mathf.Clamp(Vector3.Distance(transform.position, opponent.position), 10f, 140f);
+            weapon.AimDistance = opponent != null ? Mathf.Clamp(Vector3.Distance(transform.position, opponent.position), 25f, 140f) : 80f;
         }
 
         if (canAct && energy != null && effects != null && Data != null)
@@ -128,7 +147,7 @@ public class DuelShipController : MonoBehaviour
 
         if (model != null)
         {
-            Quaternion tilt = Quaternion.Euler(-m.y * 12f, 0f, -m.x * bankAngle);
+            Quaternion tilt = Quaternion.Euler(-depth * 14f, 0f, -m.x * bankAngle);
             model.localRotation = Quaternion.Slerp(model.localRotation, tilt, 1f - Mathf.Exp(-8f * Time.deltaTime));
         }
     }
@@ -141,7 +160,9 @@ public class DuelShipController : MonoBehaviour
 
     void StartDash()
     {
-        Vector3 dir = Basis() * (moveInput.sqrMagnitude > 0.01f ? moveInput.normalized : Vector3.right);
+        // Dash along the stick (forward / back / climb / dive); with no input, dash forward.
+        Vector3 local = new Vector3(turnInput, moveInput.y, moveInput.z);
+        Vector3 dir = Quaternion.Euler(0f, yaw, 0f) * (local.sqrMagnitude > 0.01f ? local.normalized : Vector3.forward);
         dashDirection = dir.normalized;
         dashEndTime = Time.time + dashTime;
         nextDashTime = Time.time + dashCooldown;
@@ -149,22 +170,17 @@ public class DuelShipController : MonoBehaviour
         AudioManager.Play(Sfx.Boost);
     }
 
-    /// <summary>Rotation whose forward points (flat) at the opponent: right = circle, up = rise.</summary>
-    Quaternion Basis()
-    {
-        if (opponent == null) return transform.rotation;
-        Vector3 fwd = opponent.position - rb.position;
-        fwd.y = 0f;
-        if (fwd.sqrMagnitude < 0.01f) fwd = transform.forward;
-        return Quaternion.LookRotation(fwd.normalized, Vector3.up);
-    }
-
     void FixedUpdate()
     {
         float dt = Time.fixedDeltaTime;
         float speed = moveSpeed * (effects != null ? effects.SpeedMultiplier : 1f);
 
-        Vector3 wanted = Basis() * moveInput * speed;
+        // Turn freely: left / right changes the heading. Nothing points the ship at the opponent.
+        yaw += turnInput * turnSpeed * dt;
+        Quaternion heading = Quaternion.Euler(0f, yaw, 0f);
+
+        float forward = moveInput.z >= 0f ? moveInput.z : moveInput.z * reverseFactor;
+        Vector3 wanted = heading * new Vector3(0f, moveInput.y * climbFactor, forward) * speed;
         velocity = Vector3.Lerp(velocity, wanted, 1f - Mathf.Exp(-acceleration * dt));
         Vector3 step = velocity;
         if (Time.time < dashEndTime) step += dashDirection * moveSpeed * dashMultiplier;
@@ -182,21 +198,6 @@ public class DuelShipController : MonoBehaviour
         next = new Vector3(flat.x, Mathf.Clamp(next.y, heightLimits.x, heightLimits.y), flat.z);
 
         rb.MovePosition(next);
-        FaceOpponent(false);
-    }
-
-    void FaceOpponent(bool instant)
-    {
-        if (opponent == null) return;
-        Vector3 to = opponent.position - rb.position;
-        if (to.sqrMagnitude < 0.01f) return;
-        Quaternion want = Quaternion.LookRotation(to.normalized, Vector3.up);
-        if (instant)
-        {
-            rb.rotation = want;
-            transform.rotation = want;
-            return;
-        }
-        rb.MoveRotation(Quaternion.RotateTowards(rb.rotation, want, turnSpeed * Time.fixedDeltaTime));
+        rb.MoveRotation(heading);
     }
 }

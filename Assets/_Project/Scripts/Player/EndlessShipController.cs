@@ -1,12 +1,15 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // =============================================================
 // EndlessShipController
 // PURPOSE: Moves the player ship in Endless Run. The ship does not fly
 //          forward itself: the course moves toward it. The player steers
-//          left, right, up and down inside a 24 x 14 m flight box (W A S D),
-//          holds Boost (Left Shift) to fly faster and fires (F). There is
-//          no fuel: flying is unlimited. The model banks and pitches so it feels alive.
+//          left, right, up and down inside a 24 x 14 m flight box (W A S D,
+//          or the mouse: the ship steers toward the cursor, like a virtual
+//          stick around the middle of the screen), holds Boost (Left Shift)
+//          to fly faster and fires (Space or left click). There is no fuel:
+//          flying is unlimited. The model banks and pitches so it feels alive.
 // ATTACH TO: Player (EndlessRun).
 // NEEDS: Rigidbody (Is Kinematic ON, Interpolate), a solid Collider,
 //        PlayerInputReader, Health, WeaponSystem, AbilityEffects.
@@ -28,6 +31,14 @@ public class EndlessShipController : MonoBehaviour
     [SerializeField] private Vector2 boxHalfSize = new Vector2(12f, 7f);
     [Tooltip("Height of the middle of the flight box.")]
     [SerializeField] private float boxCenterY = 0f;
+
+    [Header("Mouse steering")]
+    [SerializeField] private bool mouseSteering = true;
+    [Tooltip("Cursor distance from the middle of the screen (fraction of screen height) for full steering.")]
+    [SerializeField] private float mouseRange = 0.3f;
+    [SerializeField] private float mouseDeadZone = 0.04f;
+    [Tooltip("Seconds the mouse keeps control after it last moved (so a parked mouse never fights the keys).")]
+    [SerializeField] private float mouseHold = 2f;
 
     [Header("Boost")]
     [SerializeField, Min(1f)] private float boostMultiplier = 1.5f;
@@ -60,6 +71,7 @@ public class EndlessShipController : MonoBehaviour
     private Vector3 velocity;
     private Vector2 steer;
     private bool wasBoosting;
+    private float mouseActiveUntil;
 
     void Awake()
     {
@@ -79,6 +91,7 @@ public class EndlessShipController : MonoBehaviour
         bool canAct = ControlsEnabled && alive && Time.timeScale > 0f;
 
         steer = canAct && input != null ? input.Move : Vector2.zero;
+        if (canAct && steer.sqrMagnitude < 0.01f) steer = MouseSteer();
         IsBoosting = canAct && input != null && input.BoostHeld;
         if (IsBoosting && !wasBoosting) AudioManager.Play(Sfx.Boost);
         wasBoosting = IsBoosting;
@@ -98,6 +111,19 @@ public class EndlessShipController : MonoBehaviour
         next.y = Mathf.Clamp(next.y, boxCenterY - boxHalfSize.y, boxCenterY + boxHalfSize.y);
         next.z = 0f;
         rb.MovePosition(next);
+    }
+
+    /// <summary>The cursor works like a virtual stick: its offset from the middle of the screen is the steering.
+    /// Only used for a while after the mouse moves, so keyboard players are never pulled around.</summary>
+    Vector2 MouseSteer()
+    {
+        Mouse mouse = Mouse.current;
+        if (!mouseSteering || mouse == null) return Vector2.zero;
+        if (mouse.delta.ReadValue().sqrMagnitude > 1f) mouseActiveUntil = Time.unscaledTime + mouseHold;
+        if (Time.unscaledTime > mouseActiveUntil) return Vector2.zero;
+        Vector2 offset = (mouse.position.ReadValue() - new Vector2(Screen.width, Screen.height) * 0.5f) / Mathf.Max(1f, Screen.height);
+        if (offset.magnitude < mouseDeadZone) return Vector2.zero;
+        return Vector2.ClampMagnitude(offset / Mathf.Max(0.01f, mouseRange), 1f);
     }
 
     void UpdateVisuals()

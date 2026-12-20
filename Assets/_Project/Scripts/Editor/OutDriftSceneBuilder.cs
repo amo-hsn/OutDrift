@@ -663,15 +663,17 @@ public static partial class OutDriftBuilder
         string endless =
             "<b><color=#38BDF8>START  (one player)</color></b>\n\n" +
             "<b>W A S D</b>   fly up, down, left, right\n" +
-            "<b>F</b>   fire  (shots go to the crosshair)\n" +
+            "<b>Mouse</b>   or steer toward the cursor\n" +
+            "<b>Space / Left Click</b>   fire\n" +
             "<b>Left Shift</b>   boost  (fly faster)\n" +
             "<b>Esc</b>   pause  (or the button, top right)\n\n" +
             "<color=#A9B4D0>Collect crystals in open space. Shoot enemies to make them drop power-ups: " +
             "Fire Rate, Spread, Shield, Power Shot, Laser and Health.</color>";
         string p1 =
             "<b><color=#3DDC6A>MULTIPLAYER  PLAYER 1  (green)</color></b>\n\n" +
-            "<b>W A S D</b>   circle around your rival, rise and dive\n" +
-            "<b>Q / E</b>   close in / back off\n" +
+            "<b>W / S</b>   fly forward / brake and reverse\n" +
+            "<b>A / D</b>   turn left / right\n" +
+            "<b>Q / E</b>   climb / dive\n" +
             "<b>F</b>   fire\n" +
             "<b>G</b>   boost  (quick dash that dodges shots)\n" +
             "<b>Z</b>   Homing Missiles  (30 energy)\n" +
@@ -679,8 +681,9 @@ public static partial class OutDriftBuilder
             "<b>C</b>   Cluster Bomb  (100 energy)";
         string p2 =
             "<b><color=#FF8A3D>MULTIPLAYER  PLAYER 2  (orange)</color></b>\n\n" +
-            "<b>I J K L</b>   circle around your rival, rise and dive\n" +
-            "<b>U / O</b>   close in / back off\n" +
+            "<b>I / K</b>   fly forward / brake and reverse\n" +
+            "<b>J / L</b>   turn left / right\n" +
+            "<b>U / O</b>   climb / dive\n" +
             "<b>H</b>   fire\n" +
             "<b>;</b>   boost  (quick dash that dodges shots)\n" +
             "<b>B</b>   Homing Missiles  (30 energy)\n" +
@@ -1177,6 +1180,31 @@ public static partial class OutDriftBuilder
                 Box(cross, n, cc, new Vector2(0.5f, 0.5f), pos, size).rectTransform.pivot = new Vector2(0.5f, 0.5f);
             Set(hud, side + ".crosshair", cross);
             Set(hud, side + ".camera", cam);
+
+            // Rival marker in the rival's colour: a diamond over them, an arrow at the edge when off screen.
+            Color rc = side == "player1" ? P2Color : P1Color;
+            RectTransform marker = Rect(c, side + " Rival Marker", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(60f, 60f));
+            marker.pivot = new Vector2(0.5f, 0.5f);
+            Image diamond = Box(marker, "Diamond", new Color(rc.r, rc.g, rc.b, 0.95f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(16f, 16f));
+            diamond.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            diamond.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            Image ring = Box(marker, "Ring", new Color(rc.r, rc.g, rc.b, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34f, 34f));
+            ring.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            ring.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            ring.sprite = sprButton;
+            ring.type = Image.Type.Sliced;
+            RectTransform arrow = Rect(marker, "Arrow", new Vector2(0.5f, 0.5f), new Vector2(0f, 26f), new Vector2(14f, 14f));
+            arrow.pivot = new Vector2(0.5f, 0.5f);
+            Image tip = Box(arrow, "Tip", rc, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(12f, 12f));
+            tip.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            tip.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            var dist = Label(marker, "Distance", "", 20, new Vector2(0.5f, 0.5f), new Vector2(0f, -32f), new Vector2(120f, 26f),
+                             TextAlignmentOptions.Center, rc, true);
+            dist.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            Tech(dist, false);
+            Set(hud, side + ".rivalMarker", marker);
+            Set(hud, side + ".rivalArrow", arrow);
+            Set(hud, side + ".rivalDistance", dist);
         }
 
         Side("player1", 0f, P1Color, "PLAYER 1", new[] { "Z", "X", "C" }, cam1);
