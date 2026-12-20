@@ -263,6 +263,7 @@ In Endless Run, the keyboard and any gamepad control the ship.
 ### WaveDirector.cs
 - **Purpose:** runs the Endless Run like a classic shooter: enemy wave → short breather → designed obstacle layout → next wave. Every 5th wave is the boss.
   - **Free pickups:** every 9-15 s a power-up or repair kit floats in safe open space (often with a short crystal trail), so it can be grabbed without killing enemies; repair kits are likelier below half health.
+  - **Health kits:** while the player is below full health, a health kit (Repair Kit prefab, +35) appears in safe space every 12-18 s.
   - **Waves 1 to 9:**
     Waves arrive in stages, and a wave ends only when every enemy in it is gone. At most 7 enemies fight at once; later groups wait for room.
     1. two drone groups

@@ -188,7 +188,9 @@ public class Health : MonoBehaviour
         hidden = !visible;
         foreach (Renderer r in renderers)
         {
-            if (r != null && !(r is ParticleSystemRenderer) && !(r is TrailRenderer)) r.enabled = visible;
+            // Laser lines are switched on and off by AbilityEffects only; touching them here
+            // left frozen beams on screen after a hit or a laser ended.
+            if (r != null && !(r is ParticleSystemRenderer) && !(r is TrailRenderer) && !(r is LineRenderer)) r.enabled = visible;
         }
     }
 

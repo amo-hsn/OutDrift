@@ -33,7 +33,8 @@ public class AbilityEffects : MonoBehaviour
     [SerializeField] private Transform launchPoint;
 
     [Header("Laser Eyes")]
-    [SerializeField] private float laserDuration = 4f;
+    [Tooltip("Seconds the laser lasts (Endless Run power-up: 40 s).")]
+    [SerializeField] private float laserDuration = 40f;
     [SerializeField] private float laserDamagePerSecond = 8f;
     [SerializeField] private float laserRange = 120f;
     [SerializeField] private float laserRadius = 0.8f;

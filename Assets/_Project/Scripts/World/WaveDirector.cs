@@ -20,7 +20,8 @@ using UnityEngine;
 //          open space: short trails and clusters are scattered through the lane
 //          (never inside a layout and never near an obstacle, meteor or enemy).
 //          Power-ups and repair kits also float in safe open space every
-//          9-15 s, so they can be grabbed without killing anything.
+//          9-15 s, so they can be grabbed without killing anything, and a
+//          health kit (+35) appears every 12-18 s while the player is hurt.
 //          Meanwhile meteors drift through the lane and crystal rocks float
 //          past outside it as scenery.
 // ATTACH TO: Managers > Wave Director (EndlessRun).
@@ -71,6 +72,11 @@ public class WaveDirector : MonoBehaviour
     [Tooltip("Seconds between scattered power-ups (random between x and y).")]
     [SerializeField] private Vector2 pickupInterval = new Vector2(9f, 15f);
 
+    [Header("Health kits")]
+    [Tooltip("A health kit (Repair Kit prefab) floats in safe space this often while the player is hurt (random between x and y).")]
+    [SerializeField] private GameObject healthKitPrefab;
+    [SerializeField] private Vector2 healthKitInterval = new Vector2(12f, 18f);
+
     [Header("Scenery (outside the flight box)")]
     [SerializeField] private GameObject crystalRockPrefab;
     [SerializeField] private GameObject[] spaceRockPrefabs = new GameObject[0];
@@ -102,7 +108,7 @@ public class WaveDirector : MonoBehaviour
     private int layoutCursor;
     private int bossCount;
     private bool bossDone;
-    private float nextMeteor, nextScenery, nextSmallRock, nextCrystals, nextPickup;
+    private float nextMeteor, nextScenery, nextSmallRock, nextCrystals, nextPickup, nextHealthKit;
     private int hazardMask;
 
     private Vector2 Box => player != null ? player.BoxHalfSize : new Vector2(12f, 7f);
@@ -124,6 +130,7 @@ public class WaveDirector : MonoBehaviour
         nextMeteor = Time.time + 3f;
         nextCrystals = Time.time + 1f;
         nextPickup = Time.time + Rand(5f, 8f);
+        nextHealthKit = Time.time + Rand(8f, 12f);
         StartCoroutine(RunLoop());
     }
 
@@ -153,6 +160,12 @@ public class WaveDirector : MonoBehaviour
         {
             nextCrystals = Time.time + Rand(crystalInterval.x, crystalInterval.y);
             ScatterCrystals();
+        }
+        if (Running && !InLayout && Time.time >= nextHealthKit)
+        {
+            nextHealthKit = Time.time + Rand(healthKitInterval.x, healthKitInterval.y);
+            Health ph = player != null ? player.GetComponent<Health>() : null;
+            if (healthKitPrefab != null && ph != null && ph.Fraction < 0.999f) PlaceSafely(healthKitPrefab, false);
         }
         if (Running && !InLayout && Time.time >= nextPickup)
         {
@@ -521,6 +534,12 @@ public class WaveDirector : MonoBehaviour
         Health h = player != null ? player.GetComponent<Health>() : null;
         if (h != null && h.Fraction < 0.5f && UnityEngine.Random.value < 0.5f)
             foreach (GameObject p in scatteredPickups) if (p != null && p.name.Contains("Repair")) prefab = p;
+        PlaceSafely(prefab, true);
+    }
+
+    /// <summary>Places a pickup in open lane space with nothing harmful nearby (optionally with a crystal trail).</summary>
+    void PlaceSafely(GameObject prefab, bool trail)
+    {
         if (prefab == null) return;
         for (int attempt = 0; attempt < 8; attempt++)
         {
@@ -528,7 +547,7 @@ public class WaveDirector : MonoBehaviour
             if (Physics.CheckCapsule(at - Vector3.forward * 20f, at + Vector3.forward * 20f, safeRadius, hazardMask,
                                      QueryTriggerInteraction.Collide)) continue;
             ObjectPool.Get(prefab, at, Quaternion.identity);
-            if (UnityEngine.Random.value < 0.6f) CrystalLine(at - new Vector3(0f, 0f, 30f), at - new Vector3(0f, 0f, 10f), 4);
+            if (trail && UnityEngine.Random.value < 0.6f) CrystalLine(at - new Vector3(0f, 0f, 30f), at - new Vector3(0f, 0f, 10f), 4);
             return;
         }
     }

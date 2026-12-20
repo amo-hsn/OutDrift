@@ -350,7 +350,8 @@ public static partial class OutDriftBuilder
         mats["Laser Beam"] = SaveAsset(NewUnlit("Laser Beam", Hex("FF5CF0"), 4f), MatDir + "/Laser Beam.mat");
         mats["Trail"] = SaveAsset(NewUnlit("Trail", Hex("FFFFFF", 0.6f), 1.5f, true), MatDir + "/Trail.mat");
 
-        Material shield = NewLit("Shield", Hex("A855F7", 0.22f), 0f, 0.95f, 0.8f);
+        // Faint and matte so the view ahead stays clear while the shield is up.
+        Material shield = NewLit("Shield", Hex("A855F7", 0.07f), 0f, 0.35f, 0.25f);
         MakeTransparent(shield, additive: false);
         mats["Shield"] = SaveAsset(shield, MatDir + "/Shield.mat");
 
@@ -734,7 +735,7 @@ public static partial class OutDriftBuilder
         SavePrefab(PickupPrefab("Crystal", "Crystal", PickupType.Crystal, 1, Sfx.CrystalPickup, 1.4f, 1.3f, Cyan), "Pickups");
         SavePrefab(PickupPrefab("Crystal Cluster", "Crystal Cluster", PickupType.Crystal, 5, Sfx.PickupChime, 2.2f, 0.9f,
                                 Lavender), "Pickups");
-        SavePrefab(PickupPrefab("Repair Kit", "Repair Kit", PickupType.Repair, 30, Sfx.PickupChime, 1.8f, 1.7f,
+        SavePrefab(PickupPrefab("Repair Kit", "Repair Kit", PickupType.Repair, 35, Sfx.PickupChime, 1.8f, 1.7f,
                                 Hex("3DDC97")), "Pickups");
         var power = new (string name, PickupType type, string core)[]
         {
@@ -842,7 +843,7 @@ public static partial class OutDriftBuilder
         var entries = new (string prefab, float weight, bool repair)[]
         {
             ("Power Fire Rate", 30f, false), ("Power Spread", 22f, false), ("Power Shield", 18f, false),
-            ("Power Shot", 14f, false), ("Power Laser", 10f, false), ("Repair Kit", 20f, true),
+            ("Power Shot", 14f, false), ("Power Laser", 10f, false), ("Repair Kit", 28f, true),
         };
         list.arraySize = entries.Length;
         for (int i = 0; i < entries.Length; i++)
@@ -1163,6 +1164,7 @@ public static partial class OutDriftBuilder
             LaserLine(go.transform, "Laser Right", Find(m, "Muzzle Right").localPosition)
         });
         Set(fx, "launchPoint", launch);
+        Set(fx, "laserDuration", endless ? 40f : 4f);
 
         var flames = new List<Object>();
         foreach (Transform t in m.GetComponentsInChildren<Transform>())

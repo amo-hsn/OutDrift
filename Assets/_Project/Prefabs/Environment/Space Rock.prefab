@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &860755383860193828
+--- !u!1 &2653520858990987003
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7205437871846520696}
-  - component: {fileID: 1820724097266120493}
-  - component: {fileID: 7979544691588531718}
+  - component: {fileID: 5807575508246928080}
+  - component: {fileID: 1884263213975517769}
+  - component: {fileID: 8749536926794812189}
   m_Layer: 0
   m_Name: Space Rock
   m_TagString: Untagged
@@ -18,29 +18,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7205437871846520696
+--- !u!4 &5807575508246928080
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 860755383860193828}
+  m_GameObject: {fileID: 2653520858990987003}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6887026600701149215}
+  - {fileID: 3663673328793119308}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1820724097266120493
+--- !u!114 &1884263213975517769
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 860755383860193828}
+  m_GameObject: {fileID: 2653520858990987003}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0bab410d2be6deb4dbdd399f5809c38c, type: 3}
@@ -53,13 +53,13 @@ MonoBehaviour:
   bobSpeed: 1
   swayDegrees: 0
   swaySpeed: 0.5
---- !u!114 &7979544691588531718
+--- !u!114 &8749536926794812189
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 860755383860193828}
+  m_GameObject: {fileID: 2653520858990987003}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7c0547aa9df382e40974ccfa1a493811, type: 3}
@@ -67,13 +67,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CourseMover
   speedMultiplier: 0.85
   despawnZ: -60
---- !u!1001 &6348135150970742772
+--- !u!1001 &3845302251345415591
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 7205437871846520696}
+    m_TransformParent: {fileID: 5807575508246928080}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: c756ba6dbc32a5d4280505307c85a737, type: 3}
       propertyPath: m_LocalPosition.x
@@ -124,8 +124,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c756ba6dbc32a5d4280505307c85a737, type: 3}
---- !u!4 &6887026600701149215 stripped
+--- !u!4 &3663673328793119308 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c756ba6dbc32a5d4280505307c85a737, type: 3}
-  m_PrefabInstance: {fileID: 6348135150970742772}
+  m_PrefabInstance: {fileID: 3845302251345415591}
   m_PrefabAsset: {fileID: 0}

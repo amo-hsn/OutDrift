@@ -744,6 +744,7 @@ public static partial class OutDriftBuilder
         Set(waves, "crystalClusterPrefab", P("Crystal Cluster"));
         Set(waves, "rewardPowerUps", new Object[] { P("Power Fire Rate"), P("Power Spread"), P("Power Shield"),
                                                     P("Power Shot"), P("Power Laser"), P("Repair Kit") });
+        Set(waves, "healthKitPrefab", P("Repair Kit"));
         Set(waves, "scatteredPickups", new Object[] { P("Power Fire Rate"), P("Power Spread"), P("Power Shield"),
                                                       P("Power Shot"), P("Power Laser"), P("Repair Kit"), P("Repair Kit") });
         Set(waves, "crystalRockPrefab", P("Crystal Rock"));
