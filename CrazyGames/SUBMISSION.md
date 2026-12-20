@@ -55,7 +55,7 @@ Gamepads work too (left stick to fly, RT fire, A boost, X Y B abilities, Start p
 | Requirement | How OutDrift meets it |
 |---|---|
 | Works in Chrome and Edge | Standard Unity WebGL 2 build |
-| Compressed build, relative paths | Brotli with decompression fallback; the OutDrift page template loads `Build/...` relatively |
+| Compressed build, relative paths | Brotli (.br files, served by CrazyGames with the right headers); the OutDrift page template loads `Build/...` relatively |
 | No custom fullscreen button | None; CrazyGames provides fullscreen |
 | Esc reserved by browsers | P also pauses; Backspace also goes back and skips the story |
 | Space and arrow keys don't scroll the page | The page template blocks page scrolling for those keys |
@@ -72,7 +72,7 @@ Gamepads work too (left stick to fly, RT fire, A boost, X Y B abilities, Start p
 1. Build the game: open the project in Unity 6000.3.30f1 (with WebGL Build Support installed) and choose **Tools > OutDrift > Build WebGL (browser)**. The output is `Builds/WebGL`; the Console prints its size and file count.
 2. Test it locally in Chrome: CrazyGames' portal has a QA tool that runs the build as it will appear on the site; use it after uploading.
 3. Sign in at https://developer.crazygames.com and choose **Submit a game**.
-4. Choose Unity / HTML5 and upload **all files inside** `Builds/WebGL` (keep the folder structure: `index.html`, `Build/`, `TemplateData` if present).
+4. Choose Unity 6 and upload the **Build** folder from `Builds/WebGL` (CrazyGames does not need the index.html).
 5. Fill in the title, descriptions, controls, category and tags from section 2; set orientation to Landscape and leave mobile off.
 6. Upload the three covers and the two preview videos from this folder.
 7. Run the portal's QA tool, fix anything it flags, then submit for review.

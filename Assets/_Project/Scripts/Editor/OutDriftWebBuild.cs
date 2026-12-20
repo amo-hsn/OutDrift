@@ -9,10 +9,10 @@ using UnityEngine;
 //          such as CrazyGames, with the right settings in one click:
 //            - the OutDrift page template (fills the frame, relative paths,
 //              loading bar, Space and arrows never scroll the page)
-//            - Brotli compression with the decompression fallback, so it
-//              runs on any host
+//            - Brotli compression (.br files), as CrazyGames asks; the host
+//              must serve them with Content-Encoding: br
 //            - smaller code (IL2CPP optimised for size)
-//          Output: Builds/WebGL (upload ALL files in that folder).
+//          Output: Builds/WebGL. For CrazyGames upload the Build folder.
 //          Menu: Tools > OutDrift > Build WebGL (browser).
 //          Batch: Unity -batchmode -projectPath . -executeMethod OutDriftWebBuild.BatchBuild -quit
 // ATTACH TO: nothing (editor menu). Needs the WebGL Build Support module.
@@ -26,7 +26,9 @@ public static class OutDriftWebBuild
     {
         PlayerSettings.WebGL.template = "PROJECT:OutDrift";
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
-        PlayerSettings.WebGL.decompressionFallback = true;
+        // No fallback: files keep the standard .br names, which CrazyGames detects and serves with
+        // the right Content-Encoding header (a fallback build renames them .unityweb).
+        PlayerSettings.WebGL.decompressionFallback = false;
         PlayerSettings.WebGL.dataCaching = true;
         PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.None;
         PlayerSettings.WebGL.nameFilesAsHashes = false;
