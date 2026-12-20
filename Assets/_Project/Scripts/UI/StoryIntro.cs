@@ -119,7 +119,7 @@ public class StoryIntro : MonoBehaviour
                 int before = line.maxVisibleCharacters;
                 shownChars += charactersPerSecond * Time.unscaledDeltaTime;
                 line.maxVisibleCharacters = Mathf.Min(total, Mathf.FloorToInt(shownChars));
-                if (line.maxVisibleCharacters / 3 != before / 3) AudioManager.Play(Sfx.UiClick);
+                if (line.maxVisibleCharacters / 3 != before / 3) AudioManager.Play(Sfx.TypeTick);
                 PlaceCursor(line);
                 Animate(1f);
                 yield return null;

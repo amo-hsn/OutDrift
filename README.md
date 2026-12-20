@@ -21,7 +21,7 @@
 - **Physics meteors** that collide with the ship and with each other, and split apart when shot.
 - **Sci-fi menu and "transmission" story intro:** glowing frames, the Orbitron and Rajdhani fonts, a typing animation with a glowing cursor and live sound-wave bars. In-game there is a crosshair that shows where shots land and a minimal four-corner HUD.
 - **Story-driven soundtrack.** Every track shares one 4-note "signal" motif, the beacon the old war machines still broadcast: a distant bell in the menu, a faint beacon under the story static, the lead hook in the run, a harsh brass broadcast from Flagship 2187, and a call-and-response between the two players in the duel. Stings mark wave starts, boss kills, round wins and game over.
-- **Procedural art pipeline.** Every 3D model, the nebula skybox and the sound effects are generated from Python scripts (Blender 5.3). Everything in Unity (materials, prefabs, scenes, UI) is built by one editor command.
+- **Procedural art pipeline.** Every 3D model and the nebula skybox are generated from Python scripts (Blender 5.3). Everything in Unity (materials, prefabs, scenes, UI) is built by one editor command.
 - **Clean, documented code.** 43 gameplay scripts, each with a header that says what it does and which objects it attaches to. Object pooling, event-driven systems, ScriptableObject data and the new Input System.
 
 | Endless Run | Boss fight |
@@ -77,7 +77,7 @@
 | UI | uGUI + TextMesh Pro |
 | Art | Blender 5.3 Python scripts (models, skybox, menu planet, concept renders); UI frames drawn in code; a custom URP crystal shader |
 | Fonts | [Orbitron](https://github.com/theleagueof/orbitron) and [Rajdhani](https://fonts.google.com/specimen/Rajdhani), SIL Open Font License (licence files in `Assets/_Project/Fonts`) |
-| Audio | Original soundtrack built around one 4-note "signal" motif (generated with Suno, cut into beat-aligned seamless loops); procedurally generated SFX (Python + NumPy) |
+| Audio | Original soundtrack built around one 4-note "signal" motif (generated with Suno, cut into beat-aligned seamless loops); sound effects designed with ElevenLabs in three families (clean hero weapons, gritty old war machines, glassy pickups/UI), trimmed and levelled for the game |
 
 ---
 

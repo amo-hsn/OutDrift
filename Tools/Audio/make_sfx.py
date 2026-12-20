@@ -1,7 +1,10 @@
 """OutDrift - procedural sound effects (mono, 44.1 kHz, 16-bit WAV).
 Short, punchy and clean so they sit under the music. Re-run any time:
   python make_sfx.py      (needs numpy; Blender's bundled Python has it)
-Output: Assets/_Project/Audio/SFX/<Name>.wav (and two music placeholders)."""
+Output: Assets/_Project/Audio/SFX/<Name>.wav (and two music placeholders).
+The shipped game uses ElevenLabs effects and a Suno soundtrack for most slots; this
+script only fills in files that do not exist yet (pass --force to overwrite)."""
+import sys
 import os
 import wave
 import numpy as np
@@ -70,6 +73,9 @@ def save(name, x, folder="SFX", peak=0.85):
     fade = min(len(x), int(SR * 0.01))
     x[-fade:] *= np.linspace(1, 0, fade)
     path = os.path.join(OUT, folder, name + ".wav")
+    if os.path.exists(path) and "--force" not in sys.argv:
+        print("keep", name)
+        return
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with wave.open(path, "wb") as w:
         w.setnchannels(1)

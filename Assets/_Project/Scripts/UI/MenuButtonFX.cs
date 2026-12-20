@@ -36,7 +36,12 @@ public class MenuButtonFX : MonoBehaviour, ISelectHandler, IDeselectHandler, IPo
 
     void OnEnable() => Show(EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject);
 
-    public void OnSelect(BaseEventData e) => Show(true);
+    public void OnSelect(BaseEventData e)
+    {
+        // A soft tick when the highlight moves (not on the menu's first automatic selection).
+        if (Time.timeSinceLevelLoad > 0.3f) AudioManager.Play(Sfx.UiHover);
+        Show(true);
+    }
     public void OnDeselect(BaseEventData e) => Show(false);
 
     public void OnPointerEnter(PointerEventData e)

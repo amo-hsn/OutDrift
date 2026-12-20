@@ -111,5 +111,7 @@ public enum Sfx
     VictorySting,
     WaveStart,
     GameOver,
-    RoundWin
+    RoundWin,
+    TypeTick,
+    UiHover
 }

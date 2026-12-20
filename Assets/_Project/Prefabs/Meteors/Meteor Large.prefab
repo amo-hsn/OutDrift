@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &1542523463102870802
+--- !u!1 &2754021630480542491
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,14 +8,14 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5970491787158767904}
-  - component: {fileID: 8027496741242803738}
-  - component: {fileID: 4081673902395879348}
-  - component: {fileID: 3842932990001272135}
-  - component: {fileID: 338905040275010363}
-  - component: {fileID: 4166062820828849024}
-  - component: {fileID: 3973704293865448820}
-  - component: {fileID: 5837875653533568634}
+  - component: {fileID: 1932820356522898432}
+  - component: {fileID: 5290666687981929303}
+  - component: {fileID: 6806958796679500751}
+  - component: {fileID: 6684259583559601945}
+  - component: {fileID: 6333641601652944738}
+  - component: {fileID: 1132667126838081257}
+  - component: {fileID: 6090960307446535725}
+  - component: {fileID: 1583905513383395460}
   m_Layer: 11
   m_Name: Meteor Large
   m_TagString: Untagged
@@ -23,29 +23,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5970491787158767904
+--- !u!4 &1932820356522898432
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1542523463102870802}
+  m_GameObject: {fileID: 2754021630480542491}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2443583470312721065}
+  - {fileID: 4360713243091382252}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!54 &8027496741242803738
+--- !u!54 &5290666687981929303
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1542523463102870802}
+  m_GameObject: {fileID: 2754021630480542491}
   serializedVersion: 5
   m_Mass: 200
   m_LinearDamping: 0
@@ -66,13 +66,13 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!135 &4081673902395879348
+--- !u!135 &6806958796679500751
 SphereCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1542523463102870802}
+  m_GameObject: {fileID: 2754021630480542491}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -87,13 +87,13 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 4.3
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &3842932990001272135
+--- !u!114 &6684259583559601945
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1542523463102870802}
+  m_GameObject: {fileID: 2754021630480542491}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e1c4c3a6e4c0fdd4c9217a07c42e084b, type: 3}
@@ -108,15 +108,15 @@ MonoBehaviour:
   minImpactSpeed: 2
   moveWithWorld: 1
   arenaRadius: 0
-  splitPrefab: {fileID: 7981313743173636433, guid: fac198d71c83a9544a14418d295f47b9, type: 3}
+  splitPrefab: {fileID: 263037895932877292, guid: fac198d71c83a9544a14418d295f47b9, type: 3}
   splitCount: 3
---- !u!114 &338905040275010363
+--- !u!114 &6333641601652944738
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1542523463102870802}
+  m_GameObject: {fileID: 2754021630480542491}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 52dc6c1c3e254ba4181bd2172afff38f, type: 3}
@@ -128,7 +128,7 @@ MonoBehaviour:
   targetable: 1
   aimPoint: {fileID: 0}
   deathMode: 0
-  deathEffectPrefab: {fileID: 1874963850006447972, guid: 84ec8cf4991c34b4c9f50b59ba4b3131, type: 3}
+  deathEffectPrefab: {fileID: 8404684991252607385, guid: 84ec8cf4991c34b4c9f50b59ba4b3131, type: 3}
   deathSound: 12
   scoreValue: 128
   crystalPrefab: {fileID: 0}
@@ -139,32 +139,32 @@ MonoBehaviour:
   flashTime: 0.08
   blinkWhileInvulnerable: 0
   hitSound: 0
---- !u!114 &4166062820828849024
+--- !u!114 &1132667126838081257
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1542523463102870802}
+  m_GameObject: {fileID: 2754021630480542491}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f2490b7b020ffc488593e08e22fa8c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LootDrop
-  crystalPrefab: {fileID: 1817287306621324321, guid: 7c4458a2889c83842b56c9adecef5de3, type: 3}
-  clusterPrefab: {fileID: 8279340342910482454, guid: a33691bcb6d2f3b40b66d8850f99aee2, type: 3}
+  crystalPrefab: {fileID: 8213686951730639395, guid: 7c4458a2889c83842b56c9adecef5de3, type: 3}
+  clusterPrefab: {fileID: 299569592187364715, guid: a33691bcb6d2f3b40b66d8850f99aee2, type: 3}
   crystalChance: 0.5
   crystalCount: {x: 1, y: 2}
   clusterChance: 0.5
   powerUpChance: 0
   powerUps: []
---- !u!114 &3973704293865448820
+--- !u!114 &6090960307446535725
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1542523463102870802}
+  m_GameObject: {fileID: 2754021630480542491}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b420371ff8350cb499ae2de464683ede, type: 3}
@@ -177,13 +177,13 @@ MonoBehaviour:
   cooldown: 0.8
   killSelfOnHit: 0
   contactSound: 12
---- !u!114 &5837875653533568634
+--- !u!114 &1583905513383395460
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1542523463102870802}
+  m_GameObject: {fileID: 2754021630480542491}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7c0547aa9df382e40974ccfa1a493811, type: 3}
@@ -191,13 +191,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CourseMover
   speedMultiplier: 1
   despawnZ: -40
---- !u!1001 &2766304482864983362
+--- !u!1001 &4255590392985077767
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 5970491787158767904}
+    m_TransformParent: {fileID: 1932820356522898432}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 24d868c5597c2c6498ef43fef6f4ee42, type: 3}
       propertyPath: m_LocalPosition.x
@@ -304,8 +304,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 24d868c5597c2c6498ef43fef6f4ee42, type: 3}
---- !u!4 &2443583470312721065 stripped
+--- !u!4 &4360713243091382252 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 24d868c5597c2c6498ef43fef6f4ee42, type: 3}
-  m_PrefabInstance: {fileID: 2766304482864983362}
+  m_PrefabInstance: {fileID: 4255590392985077767}
   m_PrefabAsset: {fileID: 0}

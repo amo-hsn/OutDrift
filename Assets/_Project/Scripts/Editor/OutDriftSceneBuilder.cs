@@ -160,17 +160,20 @@ public static partial class OutDriftBuilder
 
     static Transform Group(string name) => new GameObject(name).transform;
 
+    // Volumes balance the ElevenLabs effects (all levelled to the same peak): frequent sounds sit lower.
+    // A second take named "<file> 2" is picked up automatically and played at random for variety.
     static readonly (Sfx id, string file, float vol)[] SoundTable =
     {
-        (Sfx.BlasterShot, "Blaster Shot", 0.3f), (Sfx.CannonShot, "Cannon Shot", 0.4f),
-        (Sfx.EnemyShot, "Enemy Shot", 0.35f), (Sfx.Hit, "Hit", 0.6f), (Sfx.ExplosionSmall, "Explosion Small", 0.7f),
-        (Sfx.ExplosionLarge, "Explosion Large", 0.9f), (Sfx.CrystalPickup, "Crystal Pickup", 0.6f),
-        (Sfx.PickupChime, "Pickup Chime", 0.6f), (Sfx.AbilityActivate, "Ability Activate", 0.7f),
-        (Sfx.ShieldUp, "Shield Up", 0.7f), (Sfx.Boost, "Boost", 0.5f), (Sfx.MeteorHit, "Meteor Hit", 0.6f),
-        (Sfx.CountdownBeep, "Countdown Beep", 0.7f), (Sfx.Go, "Go", 0.8f), (Sfx.UiClick, "UI Click", 0.35f),
+        (Sfx.BlasterShot, "Blaster Shot", 0.25f), (Sfx.CannonShot, "Cannon Shot", 0.4f),
+        (Sfx.EnemyShot, "Enemy Shot", 0.3f), (Sfx.Hit, "Hit", 0.5f), (Sfx.ExplosionSmall, "Explosion Small", 0.55f),
+        (Sfx.ExplosionLarge, "Explosion Large", 0.85f), (Sfx.CrystalPickup, "Crystal Pickup", 0.45f),
+        (Sfx.PickupChime, "Pickup Chime", 0.55f), (Sfx.AbilityActivate, "Ability Activate", 0.6f),
+        (Sfx.ShieldUp, "Shield Up", 0.6f), (Sfx.Boost, "Boost", 0.45f), (Sfx.MeteorHit, "Meteor Hit", 0.45f),
+        (Sfx.CountdownBeep, "Countdown Beep", 0.6f), (Sfx.Go, "Go", 0.75f), (Sfx.UiClick, "UI Click", 0.45f),
         (Sfx.ShutterMove, "Shutter Move", 0.7f), (Sfx.ShutterSlam, "Shutter Slam", 0.8f),
-        (Sfx.Warning, "Warning", 0.7f), (Sfx.VictorySting, "Victory Sting", 0.8f),
+        (Sfx.Warning, "Warning", 0.75f), (Sfx.VictorySting, "Victory Sting", 0.8f),
         (Sfx.WaveStart, "Wave Start", 0.6f), (Sfx.GameOver, "Game Over", 0.8f), (Sfx.RoundWin, "Round Win", 0.75f),
+        (Sfx.TypeTick, "Type Tick", 0.3f), (Sfx.UiHover, "UI Hover", 0.35f),
     };
 
     static bool IsSting(Sfx id) =>
@@ -192,11 +195,13 @@ public static partial class OutDriftBuilder
             SerializedProperty e = sounds.GetArrayElementAtIndex(i);
             e.FindPropertyRelative("id").intValue = (int)SoundTable[i].id;
             SerializedProperty clips = e.FindPropertyRelative("clips");
-            clips.arraySize = 1;
+            AudioClip variant = Clip("SFX", SoundTable[i].file + " 2");
+            clips.arraySize = variant != null ? 2 : 1;
             clips.GetArrayElementAtIndex(0).objectReferenceValue = Clip("SFX", SoundTable[i].file);
+            if (variant != null) clips.GetArrayElementAtIndex(1).objectReferenceValue = variant;
             e.FindPropertyRelative("volume").floatValue = SoundTable[i].vol;
             e.FindPropertyRelative("pitchVariation").floatValue =
-                SoundTable[i].id == Sfx.CountdownBeep || IsSting(SoundTable[i].id) ? 0f : 0.06f;
+                SoundTable[i].id == Sfx.CountdownBeep || SoundTable[i].id == Sfx.Go || IsSting(SoundTable[i].id) ? 0f : 0.06f;
             e.FindPropertyRelative("minInterval").floatValue = 0.04f;
         }
         // Volumes balance the tracks: the story bed sits low under the typing clicks.

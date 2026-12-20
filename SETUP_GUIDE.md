@@ -101,7 +101,7 @@ Steps 1–3 are all you need to play.
 | Version 2 models (21) | `Tools/Blender/build_models_v2.py` (shapes in `models_v2.py`) | `Assets/_Project/Models/<Category>/*.fbx` |
 | Skybox | `Tools/Blender/build_sky_v2.py` | `Assets/_Project/Textures/Space Sky.png` (4096×2048) |
 | Concept sheets for review | `Tools/Blender/render_concepts.py` | `Tools/Blender/Previews/v2/*.png` |
-| Sound effects | `Tools/Audio/make_sfx.py` | `Assets/_Project/Audio/SFX/*.wav` |
+| Sound effects | ElevenLabs (chosen takes, trimmed and levelled); `Tools/Audio/make_sfx.py` only fills in missing files | `Assets/_Project/Audio/SFX/*.wav` |
 | Everything in Unity | **Tools > OutDrift > Build Everything** | materials, prefabs, Duel Ship data, 3 scenes |
 
 **Regenerate assets (PowerShell, from the project folder):**
@@ -282,4 +282,5 @@ UI
 
 - Every loop is cut on whole bars of its measured tempo and crossfaded at the seam, so `AudioSource.loop` repeats it without a gap.
 - To replace a track, overwrite the WAV with **the same file name** and run **Tools/OutDrift/Build Everything** (music imports as streamed Vorbis, stings stay stereo).
+- Sound effects: a second take named `<Name> 2.wav` is picked up automatically and played at random. `Type Tick` plays as the story types; `UI Hover` plays when the menu highlight moves.
 - Track volumes are set in the builder (`OutDriftSceneBuilder`, music list) and can be tuned on each scene's Audio Manager.
