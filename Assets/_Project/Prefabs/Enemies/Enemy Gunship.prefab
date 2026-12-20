@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &2270839863081414860
+--- !u!1 &3038165349741809840
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,13 +8,13 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 628116313353965567}
-  - component: {fileID: 374026350473534273}
-  - component: {fileID: 6394265445622950612}
-  - component: {fileID: 7362672378538982995}
-  - component: {fileID: 6310261550728983262}
-  - component: {fileID: 8511094579775738907}
-  - component: {fileID: 8535437150002494863}
+  - component: {fileID: 1479884290730293234}
+  - component: {fileID: 1638441091437263946}
+  - component: {fileID: 3495916406235634678}
+  - component: {fileID: 8585106972330703052}
+  - component: {fileID: 1965596157600659199}
+  - component: {fileID: 6715628565334958507}
+  - component: {fileID: 5349733791360293436}
   m_Layer: 7
   m_Name: Enemy Gunship
   m_TagString: Untagged
@@ -22,29 +22,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &628116313353965567
+--- !u!4 &1479884290730293234
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2270839863081414860}
+  m_GameObject: {fileID: 3038165349741809840}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5410948347931936695}
+  - {fileID: 3785359365637456384}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!54 &374026350473534273
+--- !u!54 &1638441091437263946
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2270839863081414860}
+  m_GameObject: {fileID: 3038165349741809840}
   serializedVersion: 5
   m_Mass: 1
   m_LinearDamping: 0
@@ -65,13 +65,13 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!65 &6394265445622950612
+--- !u!65 &3495916406235634678
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2270839863081414860}
+  m_GameObject: {fileID: 3038165349741809840}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -86,13 +86,13 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 6, y: 3.6, z: 11}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &7362672378538982995
+--- !u!114 &8585106972330703052
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2270839863081414860}
+  m_GameObject: {fileID: 3038165349741809840}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 52dc6c1c3e254ba4181bd2172afff38f, type: 3}
@@ -104,7 +104,7 @@ MonoBehaviour:
   targetable: 1
   aimPoint: {fileID: 0}
   deathMode: 0
-  deathEffectPrefab: {fileID: 6987916018018596332, guid: 84ec8cf4991c34b4c9f50b59ba4b3131, type: 3}
+  deathEffectPrefab: {fileID: 3316583895103063042, guid: 84ec8cf4991c34b4c9f50b59ba4b3131, type: 3}
   deathSound: 6
   scoreValue: 500
   crystalPrefab: {fileID: 0}
@@ -115,22 +115,22 @@ MonoBehaviour:
   flashTime: 0.08
   blinkWhileInvulnerable: 0
   hitSound: 4
---- !u!114 &6310261550728983262
+--- !u!114 &1965596157600659199
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2270839863081414860}
+  m_GameObject: {fileID: 3038165349741809840}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c8ee2dde1a7980e4086395fe2e49baa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   type: 3
-  shotPrefab: {fileID: 2595316938785661802, guid: e3555a1c30601544e8a61e400cdfb75e, type: 3}
+  shotPrefab: {fileID: 6377488076067672566, guid: e3555a1c30601544e8a61e400cdfb75e, type: 3}
   muzzles:
-  - {fileID: 6053450550314290236}
+  - {fileID: 3142929389723634059}
   fireInterval: 2.4
   shotDamage: 7
   aimScatter: 1.6
@@ -148,50 +148,50 @@ MonoBehaviour:
   fanShots: 5
   fanAngle: 32
   despawnZ: -40
---- !u!114 &8511094579775738907
+--- !u!114 &6715628565334958507
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2270839863081414860}
+  m_GameObject: {fileID: 3038165349741809840}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f2490b7b020ffc488593e08e22fa8c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LootDrop
-  crystalPrefab: {fileID: 349445999893675989, guid: 7c4458a2889c83842b56c9adecef5de3, type: 3}
-  clusterPrefab: {fileID: 1227722673136044317, guid: a33691bcb6d2f3b40b66d8850f99aee2, type: 3}
+  crystalPrefab: {fileID: 7704042200884823139, guid: 7c4458a2889c83842b56c9adecef5de3, type: 3}
+  clusterPrefab: {fileID: 2797931139575237338, guid: a33691bcb6d2f3b40b66d8850f99aee2, type: 3}
   crystalChance: 1
   crystalCount: {x: 3, y: 4}
   clusterChance: 0.3
   powerUpChance: 1
   powerUps:
-  - prefab: {fileID: 6645986550844954184, guid: 199fab82dbd243a4c96cc07dece0d190, type: 3}
+  - prefab: {fileID: 2056964543166647162, guid: 199fab82dbd243a4c96cc07dece0d190, type: 3}
     weight: 30
     isRepair: 0
-  - prefab: {fileID: 8713723117345737605, guid: 6884c068326134b499da436c73650a50, type: 3}
+  - prefab: {fileID: 3925480674129434762, guid: 6884c068326134b499da436c73650a50, type: 3}
     weight: 22
     isRepair: 0
-  - prefab: {fileID: 1998413499832506148, guid: 14e25a2432c629c4b912a33592c3ee3a, type: 3}
+  - prefab: {fileID: 1617305956768453530, guid: 14e25a2432c629c4b912a33592c3ee3a, type: 3}
     weight: 18
     isRepair: 0
-  - prefab: {fileID: 7881980826993522821, guid: 7aca6b8f6a7f2214287a03f915af02b6, type: 3}
+  - prefab: {fileID: 3879317662890719729, guid: 7aca6b8f6a7f2214287a03f915af02b6, type: 3}
     weight: 14
     isRepair: 0
-  - prefab: {fileID: 8998028207588113033, guid: e51cb3f56cfa4b84b8e23268df97a294, type: 3}
+  - prefab: {fileID: 4746623354660523913, guid: e51cb3f56cfa4b84b8e23268df97a294, type: 3}
     weight: 10
     isRepair: 0
-  - prefab: {fileID: 523147564575004516, guid: 0f3fbfbbaade12548a22487a3d8aed00, type: 3}
+  - prefab: {fileID: 5101440696532475189, guid: 0f3fbfbbaade12548a22487a3d8aed00, type: 3}
     weight: 20
     isRepair: 1
---- !u!114 &8535437150002494863
+--- !u!114 &5349733791360293436
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2270839863081414860}
+  m_GameObject: {fileID: 3038165349741809840}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b420371ff8350cb499ae2de464683ede, type: 3}
@@ -204,13 +204,13 @@ MonoBehaviour:
   cooldown: 1
   killSelfOnHit: 0
   contactSound: 0
---- !u!1001 &5520627713339367516
+--- !u!1001 &3675769853579994603
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 628116313353965567}
+    m_TransformParent: {fileID: 1479884290730293234}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: eb78164a26faad14b8cc7dc5203c1e86, type: 3}
       propertyPath: m_LocalPosition.x
@@ -397,13 +397,13 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: eb78164a26faad14b8cc7dc5203c1e86, type: 3}
---- !u!4 &5410948347931936695 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: eb78164a26faad14b8cc7dc5203c1e86, type: 3}
-  m_PrefabInstance: {fileID: 5520627713339367516}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &6053450550314290236 stripped
+--- !u!4 &3142929389723634059 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -7449208234006188960, guid: eb78164a26faad14b8cc7dc5203c1e86, type: 3}
-  m_PrefabInstance: {fileID: 5520627713339367516}
+  m_PrefabInstance: {fileID: 3675769853579994603}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3785359365637456384 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: eb78164a26faad14b8cc7dc5203c1e86, type: 3}
+  m_PrefabInstance: {fileID: 3675769853579994603}
   m_PrefabAsset: {fileID: 0}

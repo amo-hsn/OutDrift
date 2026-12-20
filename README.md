@@ -59,9 +59,9 @@
 
 | Action | Endless Run | Player 1 (green) | Player 2 (orange) | Gamepad |
 |---|---|---|---|---|
-| Move / fly | W A S D (or steer with the mouse) | W / S forward and back, A / D turn | I / K forward and back, J / L turn | Left stick |
+| Move / fly | W A S D | W / S forward and back, A / D turn | I / K forward and back, J / L turn | Left stick |
 | Climb / dive | n/a | Q / E | U / O | Right stick / LB, RB |
-| Fire | Space or left click | F | H | RT |
+| Fire | Space | F | H | RT |
 | Boost | Left Shift | G | ; | A |
 | Abilities | n/a | Z / X / C | B / N / M | X / Y / B |
 | Pause | Esc | Esc | Esc | Start |

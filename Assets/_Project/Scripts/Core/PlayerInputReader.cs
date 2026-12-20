@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 // PURPOSE: Reads ONE player's controls (keyboard and/or gamepad) with the
 //          Input System and gives other scripts simple values:
 //          Move, Depth, FireHeld, BoostHeld, Ability1Pressed, and so on.
-//          Keys: Endless Run W A S D (or mouse) / Left Shift boost / Space or left mouse fire / Z X C abilities.
+//          Keys: Endless Run W A S D / Left Shift boost / Space fire (no mouse).
 //                Player 1 W A S D / G boost / F fire / Q E up-down / Z X C abilities.
 //                Player 2 I J K L / ; boost / H fire / U O distance / B N M abilities.
 //          It builds its own input actions in code, so there is no
@@ -81,7 +81,6 @@ public class PlayerInputReader : MonoBehaviour
         KeyboardLayout keys = playerIndex == 0 ? KeyboardLayout.LeftSide : KeyboardLayout.RightSide;
         List<InputDevice> devices = new List<InputDevice>();
         if (Keyboard.current != null) devices.Add(Keyboard.current);
-        if (singlePlayer && Mouse.current != null) devices.Add(Mouse.current);
 
         // Decide which gamepad (if any) belongs to this player.
         var pads = Gamepad.all;
@@ -135,9 +134,8 @@ public class PlayerInputReader : MonoBehaviour
             .With("Negative", "<Keyboard>/e").With("Positive", "<Keyboard>/q");
         if (singlePlayer)
         {
-            // Endless Run: Space (or the left mouse button) fires.
+            // Endless Run: Space fires (keyboard only, no mouse).
             fire.AddBinding("<Keyboard>/space");
-            fire.AddBinding("<Mouse>/leftButton");
         }
         else fire.AddBinding("<Keyboard>/f");      // Versus Player 1
         boost.AddBinding("<Keyboard>/leftShift");   // Endless Run throttle

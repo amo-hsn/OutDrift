@@ -663,8 +663,7 @@ public static partial class OutDriftBuilder
         string endless =
             "<b><color=#38BDF8>START  (one player)</color></b>\n\n" +
             "<b>W A S D</b>   fly up, down, left, right\n" +
-            "<b>Mouse</b>   or steer toward the cursor\n" +
-            "<b>Space / Left Click</b>   fire\n" +
+            "<b>Space</b>   fire\n" +
             "<b>Left Shift</b>   boost  (fly faster)\n" +
             "<b>Esc</b>   pause  (or the button, top right)\n\n" +
             "<color=#A9B4D0>Collect crystals in open space. Shoot enemies to make them drop power-ups: " +

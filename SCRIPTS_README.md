@@ -48,9 +48,9 @@ There are 48 scripts: 43 gameplay scripts and 5 editor tools. There is also one 
 
 | Action | Endless Run | Versus Player 1 (green) | Versus Player 2 (orange) | Gamepad |
 |---|---|---|---|---|
-| Move / steer | W A S D or the mouse | W / S forward and back, A / D turn | I / K forward and back, J / L turn | Left stick / D-pad |
+| Move / steer | W A S D | W / S forward and back, A / D turn | I / K forward and back, J / L turn | Left stick / D-pad |
 | Climb / dive | (not used) | Q / E | U / O | Right stick Y or LB / RB |
-| Fire | Space or left click | F | H | RT |
+| Fire | Space | F | H | RT |
 | Boost / dash | Left Shift | G | ; | A |
 | Ability 1 / 2 / 3 | (not used) | Z / X / C | B / N / M | X / Y / B |
 | Pause | Esc or the button in the top right | Esc | Esc | Start |
@@ -127,7 +127,7 @@ In Endless Run, the keyboard and any gamepad control the ship.
 - **Attach to:** Player (Endless, single player ON), Player 1 (index 0) and Player 2 (index 1) in Versus.
 - **Test:**
   - Versus: I J K L moves only the orange ship and W A S D only the green one.
-  - Endless: Space or the left mouse button fires.
+  - Endless: Space fires (no mouse).
 - **Common errors:** Input System not set as the active input handling (Edit > Project Settings > Player > Active Input Handling = Input System Package or Both).
 
 ---
@@ -210,7 +210,7 @@ In Endless Run, the keyboard and any gamepad control the ship.
 ## Player (Scripts/Player)
 
 ### EndlessShipController.cs
-- **Purpose:** steers the Endless ship inside a 24 x 14 m flight box with W A S D. The mouse can steer too: the ship heads toward the cursor (only after the mouse moves, so it never fights the keys). Left Shift (the throttle) boosts the world speed ×1.5; Space or left click fires. There is no fuel: flying is unlimited. The model banks and pitches as it moves.
+- **Purpose:** steers the Endless ship inside a 24 x 14 m flight box with W A S D. Left Shift (the throttle) boosts the world speed ×1.5; Space fires. Keyboard or gamepad only, no mouse. There is no fuel: flying is unlimited. The model banks and pitches as it moves.
 - **Attach to:** Player.
 - **Needs:** kinematic Rigidbody, SphereCollider (radius 1.4), PlayerInputReader, Health, WeaponSystem, AbilityEffects. Tag Player, layer Player.
 

@@ -43,9 +43,9 @@ Steps 1–3 are all you need to play.
 
 | Action | Endless Run | Player 1 (green) | Player 2 (orange) | Gamepad |
 |---|---|---|---|---|
-| Move / fly | W A S D (or steer with the mouse) | W / S forward and back, A / D turn | I / K forward and back, J / L turn | Left stick |
+| Move / fly | W A S D | W / S forward and back, A / D turn | I / K forward and back, J / L turn | Left stick |
 | Climb / dive | n/a | Q / E | U / O | Right stick, LB / RB |
-| Fire | Space or left click | F | H | RT |
+| Fire | Space | F | H | RT |
 | Boost / dash | Left Shift | G | ; | A |
 | Abilities (energy 30 / 60 / 100) | n/a | Z / X / C | B / N / M | X / Y / B |
 | Pause | Esc, or the button in the top right | Esc | Esc | Start |
