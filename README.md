@@ -161,8 +161,14 @@ Full per-script documentation is in [SCRIPTS_README.md](SCRIPTS_README.md). Scen
 
 ## Play in the browser
 
+Play OutDrift on itch.io: https://amo-x.itch.io/outdrift
+
+
 A WebGL build for CrazyGames is made with **Tools > OutDrift > Build WebGL (browser)**. Store covers, preview videos and the full submission guide are in [CrazyGames/](CrazyGames/SUBMISSION.md). For itch.io or any other web host use **Tools > OutDrift > Build WebGL (itch.io)**, then zip the contents of `Builds/WebGL-itch` and upload it as an HTML game.
 
 ## Roadmap
 - Options menu (volume, fullscreen, screen shake)
 - Online leaderboard for Endless Run
+
+## License
+Copyright © 2026 amo-hsn. All rights reserved. This repository is not open source: no part of OutDrift may be copied, modified, redistributed or hosted without written permission. See [LICENSE](LICENSE).

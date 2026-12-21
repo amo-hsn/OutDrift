@@ -609,6 +609,11 @@ public static partial class OutDriftBuilder
                                      new Vector2(300f, 28f), TextAlignmentOptions.Left, Cyan, true);
         Tech(bank, false);
 
+        // Copyright line, bottom right of the menu.
+        TextMeshProUGUI copyright = Label(c, "Copyright", GameInfo.Copyright, 18, new Vector2(1f, 0f), new Vector2(-40f, 28f),
+                                          new Vector2(520f, 26f), TextAlignmentOptions.Right, UiQuiet);
+        Tech(copyright, false);
+
         // Shop panel.
         GameObject shopPanel = Panel(c, "Shop Panel", new Vector2(1120f, 660f));
         var shop = shopPanel.AddComponent<UpgradeShop>();

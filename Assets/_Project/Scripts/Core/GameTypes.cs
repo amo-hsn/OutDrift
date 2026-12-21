@@ -11,6 +11,8 @@ public static class GameInfo
     public const string Title = "OUTDRIFT";
     /// <summary>The boss of every 5th wave, shown on its health bar and wave banner.</summary>
     public const string BossName = "FLAGSHIP 2187";
+    /// <summary>Copyright line shown on the Main Menu.</summary>
+    public const string Copyright = "\u00A9 2026 amo-hsn. All rights reserved.";
 }
 
 /// <summary>Which side an object fights for. Neutral (meteors) can be hit by everyone.</summary>
