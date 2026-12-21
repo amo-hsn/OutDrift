@@ -161,7 +161,7 @@ Full per-script documentation is in [SCRIPTS_README.md](SCRIPTS_README.md). Scen
 
 ## Play in the browser
 
-A WebGL build for CrazyGames is made with **Tools > OutDrift > Build WebGL (browser)**. Store covers, preview videos and the full submission guide are in [CrazyGames/](CrazyGames/SUBMISSION.md).
+A WebGL build for CrazyGames is made with **Tools > OutDrift > Build WebGL (browser)**. Store covers, preview videos and the full submission guide are in [CrazyGames/](CrazyGames/SUBMISSION.md). For itch.io or any other web host use **Tools > OutDrift > Build WebGL (itch.io)**, then zip the contents of `Builds/WebGL-itch` and upload it as an HTML game.
 
 ## Roadmap
 - Options menu (volume, fullscreen, screen shake)

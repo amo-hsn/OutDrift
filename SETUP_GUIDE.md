@@ -50,7 +50,7 @@ Steps 1–3 are all you need to play.
 | Abilities (energy 30 / 60 / 100) | n/a | Z / X / C | B / N / M | X / Y / B |
 | Pause | P or Esc, or the button in the top right | P or Esc | P or Esc | Start |
 
-**Build for the browser (CrazyGames):** Tools > OutDrift > Build WebGL (browser) writes `Builds/WebGL` (needs the WebGL Build Support module). See `CrazyGames/SUBMISSION.md`.
+**Build for the browser (CrazyGames):** Tools > OutDrift > Build WebGL (browser) writes `Builds/WebGL` (needs the WebGL Build Support module). See `CrazyGames/SUBMISSION.md`. For itch.io use Tools > OutDrift > Build WebGL (itch.io), which writes `Builds/WebGL-itch`; zip its contents and upload.
 
 **Build a playable .exe:** File > Build Profiles > Windows > Build. The three scenes are already in the build list, in order: MainMenu, EndlessRun, VersusArena.
 

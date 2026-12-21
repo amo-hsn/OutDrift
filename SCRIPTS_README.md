@@ -448,7 +448,8 @@ In Endless Run, the keyboard and any gamepad control the ship.
 - Menu: **Tools > OutDrift > Build Everything**.
 
 ### OutDriftWebBuild.cs
-- **Tools > OutDrift > Build WebGL (browser)**: builds the browser version into `Builds/WebGL` with the OutDrift page template (fills the frame, relative paths, loading bar, Space and arrows never scroll the page), Brotli compression with the decompression fallback, and IL2CPP optimised for size. Needs the WebGL Build Support module.
+- **Tools > OutDrift > Build WebGL (browser)**: builds the browser version into `Builds/WebGL` with the OutDrift page template (fills the frame, relative paths, loading bar, Space and arrows never scroll the page), Brotli compression (plain `.br` files for CrazyGames), and IL2CPP optimised for size. Needs the WebGL Build Support module.
+- **Tools > OutDrift > Build WebGL (itch.io)**: the same build into `Builds/WebGL-itch` with the decompression fallback on, so it runs on hosts that do not send Content-Encoding headers, such as itch.io.
 
 ### StartFromMainMenu.cs
 - Makes Play in the editor always start from the Main Menu, whichever scene is open; Unity returns to your scene when you stop. Toggle with **Tools > OutDrift > Play From Main Menu**.
