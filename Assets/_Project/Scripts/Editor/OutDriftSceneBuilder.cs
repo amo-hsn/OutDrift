@@ -357,32 +357,84 @@ public static partial class OutDriftBuilder
         return img;
     }
 
-    /// <summary>Palette button: dark navy with a cyan edge; turns rose-magenta when highlighted or selected.</summary>
+    /// <summary>Panel button: the main menu's button (dark frame, cyan corner ticks; rose frame and pointer when selected).</summary>
     static Button Btn(Transform parent, string label, Vector2 anchor, Vector2 pos, Vector2 size, UnityAction action,
-                      bool leftText = false, float fontSize = 30)
+                      bool leftText = true, float fontSize = 30) =>
+        MenuBtn(parent, label, anchor, pos, size, action, leftText, fontSize);
+
+    /// <summary>Orbitron without the rose glow (card titles, column headings).</summary>
+    static void TitleFont(TMP_Text t)
     {
-        RectTransform rt = Rect(parent, label + " Button", anchor, pos, size);
-        var img = rt.gameObject.AddComponent<Image>();
-        img.sprite = UiSprite;
-        img.type = Image.Type.Sliced;
-        img.color = Color.white;
-        Edge(img, UiEdge);
-        var b = rt.gameObject.AddComponent<Button>();
-        ColorBlock cb = b.colors;
-        cb.normalColor = Hex("0E1122", 0.88f);
-        cb.highlightedColor = Hex("5A1E4A", 0.95f);
-        cb.selectedColor = Hex("5A1E4A", 0.95f);
-        cb.pressedColor = Hex("7A2A62", 1f);
-        cb.disabledColor = Hex("1A1B3A", 0.6f);
-        cb.fadeDuration = 0.08f;
-        b.colors = cb;
-        b.targetGraphic = img;
-        var t = Label(rt, "Label", label.ToUpper(), fontSize, leftText ? new Vector2(0f, 0.5f) : new Vector2(0.5f, 0.5f),
-                      leftText ? new Vector2(28f, 0f) : Vector2.zero, size - new Vector2(40f, 0f),
-                      leftText ? TextAlignmentOptions.Left : TextAlignmentOptions.Center, UiText, true);
-        t.characterSpacing = 6f;
-        if (action != null) UnityEventTools.AddPersistentListener(b.onClick, action);
-        return b;
+        if (fontTitle == null) return;
+        t.font = fontTitle;
+        t.fontSharedMaterial = fontTitle.material;
+    }
+
+    /// <summary>A centred title in the main menu's title frame: thin cyan lines with ticks, a cyan glow and rose
+    /// accents above, the rose-glow Orbitron title, and a rose glow line below. pos is the frame's top centre.</summary>
+    static TextMeshProUGUI TitleFrame(Transform parent, string text, Vector2 anchor, Vector2 pos, float width, float size = 72f)
+    {
+        RectTransform f = Rect(parent, text + " Title Frame", anchor, pos, new Vector2(width, 124f));
+        f.pivot = new Vector2(0.5f, 1f);
+        Vector2 tl = new Vector2(0f, 1f);
+        Image Bit(string n, Color colr, float x, float y, float w, float h, Sprite spr = null)
+        {
+            Image im = Box(f, n, colr, tl, new Vector2(x, -y), new Vector2(w, h));
+            if (spr != null) { im.sprite = spr; im.type = Image.Type.Simple; }
+            return im;
+        }
+        float W = width;
+        Bit("Frame Top", Hex("38BDF8", 0.35f), 0f, 0f, W, 2f);
+        Bit("Frame Top Glow", Cyan, W * 0.4f, -3f, W * 0.37f, 8f, sprGlowLine);
+        Bit("Frame Top Rose", Rose, W * 0.17f, -2f, 40f, 4f);
+        Bit("Frame Top Tick L", Hex("38BDF8", 0.6f), 0f, 0f, 2f, 16f);
+        Bit("Frame Top Tick R", Hex("38BDF8", 0.6f), W - 2f, 0f, 2f, 16f);
+        var title = Label(f, "Title", text, size, new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(W - 20f, 104f),
+                          TextAlignmentOptions.Center, Hex("FDEFF7"), true);
+        Tech(title, true);
+        title.characterSpacing = 4f;
+        Bit("Frame Bottom", Hex("38BDF8", 0.35f), 0f, 113f, W, 2f);
+        Bit("Frame Bottom Rose", Rose, W * 0.29f, 109f, W * 0.31f, 10f, sprGlowLine);
+        Bit("Frame Bottom Cyan L", Hex("38BDF8", 0.8f), W * 0.08f, 112f, 50f, 4f);
+        Bit("Frame Bottom Cyan R", Hex("38BDF8", 0.8f), W * 0.67f, 112f, 40f, 4f);
+        Bit("Frame Bottom Tick L", Hex("38BDF8", 0.6f), 0f, 99f, 2f, 16f);
+        Bit("Frame Bottom Tick R", Hex("38BDF8", 0.6f), W - 2f, 99f, 2f, 16f);
+        return title;
+    }
+
+    /// <summary>Pause / results panel: a full-screen dim with a centred full-height rail column, like the menu column.
+    /// Returns the panel root (toggled on and off); col is the column to fill (children measured from its top).</summary>
+    static GameObject RailColumn(Transform parent, string name, out Transform col)
+    {
+        RectTransform root = Stretch(parent, name, Vector2.zero, Vector2.one);
+        var dim = root.gameObject.AddComponent<Image>();
+        dim.color = Hex("07070C", 0.45f);
+        dim.raycastTarget = true;
+        Image column = Box(root, "Column", Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 1080f));
+        column.sprite = sprColRail;
+        column.type = Image.Type.Simple;
+        col = column.transform;
+        return root.gameObject;
+    }
+
+    /// <summary>Full-screen panel (Shop, Controls): the menu rails down both screen edges over a dark fill.</summary>
+    static GameObject WidePanel(Transform parent, string name)
+    {
+        RectTransform root = Stretch(parent, name, Vector2.zero, Vector2.one);
+        var img = root.gameObject.AddComponent<Image>();
+        img.sprite = sprWideRail;
+        img.type = Image.Type.Simple;
+        img.raycastTarget = true;
+        return root.gameObject;
+    }
+
+    /// <summary>Card with the menu button's frame (thin cyan edge, corner ticks): Shop upgrades and HUD panels.</summary>
+    static Image Card(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size)
+    {
+        Image r = Box(parent, name, Color.white, anchor, pos, size);
+        r.sprite = sprCard;
+        r.type = Image.Type.Sliced;
+        return r;
     }
 
     static GameObject Panel(Transform parent, string name, Vector2 size, float alpha = 0.94f)
@@ -610,22 +662,22 @@ public static partial class OutDriftBuilder
         Tech(bank, false);
 
         // Copyright line, bottom right of the menu.
-        TextMeshProUGUI copyright = Label(c, "Copyright", GameInfo.Copyright, 18, new Vector2(1f, 0f), new Vector2(-40f, 28f),
+        TextMeshProUGUI copyright = Label(c, "Copyright", GameInfo.Copyright, 18, new Vector2(1f, 0f), new Vector2(-110f, 28f),
                                           new Vector2(520f, 26f), TextAlignmentOptions.Right, UiQuiet);
         Tech(copyright, false);
 
-        // Shop panel.
-        GameObject shopPanel = Panel(c, "Shop Panel", new Vector2(1120f, 660f));
+        // Shop: full screen in the menu's style (rails down both edges, framed title, one card per upgrade).
+        GameObject shopPanel = WidePanel(c, "Shop Panel");
         var shop = shopPanel.AddComponent<UpgradeShop>();
         Transform h = shopPanel.transform;
-        Tech(Label(h, "Heading", "SHOP", 54, top, new Vector2(0f, -30f), new Vector2(1000f, 70f), TextAlignmentOptions.Center, Rose, true), true);
-        Label(h, "Hint", "Spend the crystals you collect. Upgrades last forever.", 24, top, new Vector2(0f, -100f),
-              new Vector2(1000f, 40f), TextAlignmentOptions.Center, UiQuiet);
+        TitleFrame(h, "SHOP", top, new Vector2(0f, -120f), 520f);
+        Tech(Label(h, "Hint", "Spend the crystals you collect. Upgrades last forever.", 28, top, new Vector2(0f, -268f),
+                   new Vector2(1300f, 40f), TextAlignmentOptions.Center, UiQuiet), false);
         var rows = new (UpgradeType type, string label, string detail, int[] prices, UnityAction buy)[]
         {
             (UpgradeType.Hull, "Health Plating", "+20 health per level", new[] { 50, 100, 200 }, shop.BuyHull),
             (UpgradeType.Weapon, "Weapon Core", "start every run with a faster fire rate", new[] { 60, 120, 240 }, shop.BuyWeapon),
-            (UpgradeType.PowerUpTime, "Power Cells", "shields, lasers and power shots last longer", new[] { 40, 80, 160 },
+            (UpgradeType.PowerUpTime, "Power Cells", "shields, lasers and power shots last 25% longer per level", new[] { 40, 80, 160 },
              shop.BuyPowerUpTime),
         };
         var so = new SerializedObject(shop);
@@ -634,16 +686,31 @@ public static partial class OutDriftBuilder
         Button shopFirst = null;
         for (int i = 0; i < rows.Length; i++)
         {
-            float y = -170f - i * 120f;
-            Label(h, rows[i].label, rows[i].label.ToUpper(), 32, new Vector2(0f, 1f), new Vector2(50f, y),
-                  new Vector2(560f, 44f), TextAlignmentOptions.Left, UiText, true);
-            Label(h, rows[i].label + " Detail", rows[i].detail, 22, new Vector2(0f, 1f), new Vector2(50f, y - 44f),
-                  new Vector2(560f, 34f), TextAlignmentOptions.Left, UiQuiet);
-            TextMeshProUGUI lvl = Label(h, "Level " + i, "Level 0 / 3", 26, new Vector2(0f, 1f), new Vector2(620f, y - 14f),
-                                        new Vector2(180f, 50f), TextAlignmentOptions.Left, UiQuiet);
-            TextMeshProUGUI price = Label(h, "Price " + i, "50", 32, new Vector2(0f, 1f), new Vector2(790f, y - 14f),
-                                          new Vector2(110f, 50f), TextAlignmentOptions.Right, Cyan, true);
-            Button buy = MenuBtn(h, "Buy", new Vector2(0f, 1f), new Vector2(925f, y - 8f), new Vector2(150f, 64f), rows[i].buy, false, 26);
+            Transform card = Card(h, rows[i].label + " Card", top, new Vector2((i - 1) * 560f, -330f), new Vector2(500f, 450f)).transform;
+            var name = Label(card, "Name", rows[i].label.ToUpper(), 30, top, new Vector2(0f, -34f), new Vector2(460f, 40f),
+                             TextAlignmentOptions.Center, UiText, true);
+            TitleFont(name);
+            name.characterSpacing = 3f;
+            Tech(Label(card, "Detail", rows[i].detail, 25, top, new Vector2(0f, -86f), new Vector2(430f, 66f),
+                       TextAlignmentOptions.Top, UiQuiet), false);
+            TextMeshProUGUI lvl = Label(card, "Level", "LEVEL 0 / 3", 24, top, new Vector2(0f, -174f), new Vector2(300f, 32f),
+                                        TextAlignmentOptions.Center, Cyan, true);
+            Tech(lvl, false);
+            var pips = new List<Image>();
+            for (int k = 0; k < 3; k++)
+            {
+                Image pip = Box(card, "Level Pip " + (k + 1), UiBarBack, top, new Vector2((k - 1) * 40f, -216f), new Vector2(20f, 20f));
+                pip.sprite = sprRoundPip;
+                pip.type = Image.Type.Simple;
+                pips.Add(pip);
+            }
+            Image gem = Box(card, "Crystal Icon", Cyan, top, new Vector2(-64f, -278f), new Vector2(20f, 20f));
+            gem.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            gem.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            TextMeshProUGUI price = Label(card, "Price", "50", 42, top, new Vector2(46f, -252f), new Vector2(140f, 52f),
+                                          TextAlignmentOptions.Left, Cyan, true);
+            Tech(price, false);
+            Button buy = MenuBtn(card, "Buy", top, new Vector2(0f, -344f), new Vector2(300f, 72f), rows[i].buy, false, 28);
             buy.name = "Buy " + rows[i].type;
             if (shopFirst == null) shopFirst = buy;
             SerializedProperty r = rowProp.GetArrayElementAtIndex(i);
@@ -651,52 +718,84 @@ public static partial class OutDriftBuilder
             r.FindPropertyRelative("levelText").objectReferenceValue = lvl;
             r.FindPropertyRelative("priceText").objectReferenceValue = price;
             r.FindPropertyRelative("buyButton").objectReferenceValue = buy;
+            SerializedProperty pipProp = r.FindPropertyRelative("levelPips");
+            pipProp.arraySize = pips.Count;
+            for (int k = 0; k < pips.Count; k++) pipProp.GetArrayElementAtIndex(k).objectReferenceValue = pips[k];
             SerializedProperty pr = r.FindPropertyRelative("prices");
             pr.arraySize = 3;
             for (int k = 0; k < 3; k++) pr.GetArrayElementAtIndex(k).intValue = rows[i].prices[k];
         }
-        so.FindProperty("messageText").objectReferenceValue = Label(h, "Message", "", 26, new Vector2(0.5f, 0f),
-            new Vector2(0f, 115f), new Vector2(900f, 40f), TextAlignmentOptions.Center, Rose);
+        var shopMsg = Label(h, "Message", "", 28, new Vector2(0.5f, 0f), new Vector2(0f, 176f), new Vector2(900f, 40f),
+                            TextAlignmentOptions.Center, Rose, true);
+        Tech(shopMsg, false);
+        so.FindProperty("messageText").objectReferenceValue = shopMsg;
+        var shopBank = Label(h, "Crystal Bank", "CRYSTALS 0", 26, Vector2.zero, new Vector2(130f, 74f), new Vector2(400f, 34f),
+                             TextAlignmentOptions.Left, Cyan, true);
+        Tech(shopBank, false);
+        so.FindProperty("bankText").objectReferenceValue = shopBank;
+        so.FindProperty("pipOnColor").colorValue = Cyan;
         so.ApplyModifiedPropertiesWithoutUndo();
-        MenuBtn(h, "Back", new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(260f, 70f), menu.ShowMain, false, 28);
+        MenuBtn(h, "Back", new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(320f, 74f), menu.ShowMain, false, 30);
 
-        // Controls panel: what every key does.
-        GameObject controls = Panel(c, "Controls Panel", new Vector2(1640f, 860f));
+        // Controls: full screen in the menu's style, one column per player, keys in small cyan-outlined caps.
+        // Every binding below matches PlayerInputReader (keyboard and gamepad).
+        GameObject controls = WidePanel(c, "Controls Panel");
         Transform k2 = controls.transform;
-        Tech(Label(k2, "Heading", "CONTROLS", 54, top, new Vector2(0f, -25f), new Vector2(1000f, 70f),
-              TextAlignmentOptions.Center, Rose, true), true);
-        string endless =
-            "<b><color=#38BDF8>START  (one player)</color></b>\n\n" +
-            "<b>W A S D</b>   fly up, down, left, right\n" +
-            "<b>Space</b>   fire\n" +
-            "<b>Left Shift</b>   boost  (fly faster)\n" +
-            "<b>P / Esc</b>   pause  (or the button, top right)\n\n" +
-            "<color=#A9B4D0>Collect crystals in open space. Shoot enemies to make them drop power-ups: " +
-            "Fire Rate, Spread, Shield, Power Shot, Laser and Health.</color>";
-        string p1 =
-            "<b><color=#3DDC6A>MULTIPLAYER  PLAYER 1  (green)</color></b>\n\n" +
-            "<b>W / S</b>   fly forward / brake and reverse\n" +
-            "<b>A / D</b>   turn left / right\n" +
-            "<b>Q / E</b>   climb / dive\n" +
-            "<b>F</b>   fire\n" +
-            "<b>G</b>   boost  (quick dash that dodges shots)\n" +
-            "<b>Z</b>   Homing Missiles  (30 energy)\n" +
-            "<b>X</b>   Shield  (60 energy)\n" +
-            "<b>C</b>   Cluster Bomb  (100 energy)";
-        string p2 =
-            "<b><color=#FF8A3D>MULTIPLAYER  PLAYER 2  (orange)</color></b>\n\n" +
-            "<b>I / K</b>   fly forward / brake and reverse\n" +
-            "<b>J / L</b>   turn left / right\n" +
-            "<b>U / O</b>   climb / dive\n" +
-            "<b>H</b>   fire\n" +
-            "<b>;</b>   boost  (quick dash that dodges shots)\n" +
-            "<b>B</b>   Homing Missiles  (30 energy)\n" +
-            "<b>N</b>   Shield  (60 energy)\n" +
-            "<b>M</b>   Cluster Bomb  (100 energy)";
-        Label(k2, "Endless", endless, 25, new Vector2(0f, 1f), new Vector2(50f, -120f), new Vector2(500f, 560f), TextAlignmentOptions.TopLeft);
-        Label(k2, "Player 1", p1, 25, new Vector2(0f, 1f), new Vector2(590f, -120f), new Vector2(500f, 560f), TextAlignmentOptions.TopLeft);
-        Label(k2, "Player 2", p2, 25, new Vector2(0f, 1f), new Vector2(1110f, -120f), new Vector2(500f, 560f), TextAlignmentOptions.TopLeft);
-        Button controlsBack = MenuBtn(k2, "Back", new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(260f, 70f), menu.ShowMain, false, 28);
+        TitleFrame(k2, "CONTROLS", top, new Vector2(0f, -120f), 640f);
+        void Column(string name, float x, Color col, string title, (string keys, string desc)[] keyRows, string padTitle,
+                    (string keys, string desc)[] padRows, string note)
+        {
+            RectTransform box = Rect(k2, name, top, new Vector2(x, -288f), new Vector2(540f, 640f));
+            var head = Label(box, "Heading", title, 26, top, Vector2.zero, new Vector2(540f, 36f), TextAlignmentOptions.Center, col, true);
+            TitleFont(head);
+            head.characterSpacing = 3f;
+            Box(box, "Heading Line", new Color(col.r, col.g, col.b, 0.6f), top, new Vector2(0f, -44f), new Vector2(540f, 2f));
+            float y = -66f;
+            void Row((string keys, string desc) e)
+            {
+                float w = Mathf.Clamp(26f + e.keys.Length * 12f, 48f, 128f);
+                Image cap = Box(box, "Key " + e.keys, Color.white, new Vector2(0f, 1f), new Vector2(10f, y), new Vector2(w, 32f));
+                cap.sprite = sprKeyCap;
+                Tech(Label(cap.transform, "Key", e.keys, 20, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), new Vector2(w, 32f),
+                           TextAlignmentOptions.Center, UiText, true), false);
+                Tech(Label(box, "Does " + e.keys, e.desc, 25, new Vector2(0f, 1f), new Vector2(152f, y + 1f), new Vector2(386f, 34f),
+                           TextAlignmentOptions.Left, UiText), false);
+                y -= 36f;
+            }
+            foreach (var e in keyRows) Row(e);
+            y -= 6f;
+            Tech(Label(box, "Gamepad Title", padTitle, 21, new Vector2(0f, 1f), new Vector2(10f, y), new Vector2(520f, 28f),
+                       TextAlignmentOptions.Left, new Color(col.r, col.g, col.b, 0.9f), true), false);
+            y -= 34f;
+            foreach (var e in padRows) Row(e);
+            if (!string.IsNullOrEmpty(note))
+                Tech(Label(box, "Note", note, 23, new Vector2(0f, 1f), new Vector2(10f, y - 12f), new Vector2(520f, 120f),
+                           TextAlignmentOptions.TopLeft, UiQuiet), false);
+        }
+        Column("One Player", -590f, Cyan, "ONE PLAYER  (START)",
+               new[] { ("W A S D", "fly up, down, left, right"), ("SPACE", "fire"), ("L SHIFT", "boost (fly faster)"),
+                       ("P / ESC", "pause (or the top-right button)") },
+               "GAMEPAD",
+               new[] { ("L STICK", "fly"), ("RT", "fire"), ("A", "boost"), ("START", "pause") },
+               "Collect crystals in open space. Shoot enemies to make them drop power-ups: Fire Rate, Spread, Shield, " +
+               "Power Shot, Laser and Repair Kits.");
+        Column("Player 1", 0f, P1Color, "PLAYER 1  (GREEN)",
+               new[] { ("W / S", "fly forward / brake and reverse"), ("A / D", "turn left / right"), ("Q / E", "climb / dive"),
+                       ("F", "fire"), ("G", "boost (dash that dodges shots)"), ("Z", "Homing Missiles (30 energy)"),
+                       ("X", "Shield (60 energy)"), ("C", "Cluster Bomb (100 energy)") },
+               "GAMEPAD  (second pad)",
+               new[] { ("L STICK", "fly and turn"), ("RB / LB", "climb / dive"), ("RT", "fire"), ("A", "boost"),
+                       ("X  Y  B", "missiles, shield, bomb") },
+               null);
+        Column("Player 2", 590f, P2Color, "PLAYER 2  (ORANGE)",
+               new[] { ("I / K", "fly forward / brake and reverse"), ("J / L", "turn left / right"), ("U / O", "climb / dive"),
+                       ("H", "fire"), (";", "boost (dash that dodges shots)"), ("B", "Homing Missiles (30 energy)"),
+                       ("N", "Shield (60 energy)"), ("M", "Cluster Bomb (100 energy)") },
+               "GAMEPAD  (first pad)",
+               new[] { ("L STICK", "fly and turn"), ("RB / LB", "climb / dive"), ("RT", "fire"), ("A", "boost"),
+                       ("X  Y  B", "missiles, shield, bomb") },
+               null);
+        Button controlsBack = MenuBtn(k2, "Back", new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(320f, 74f), menu.ShowMain, false, 30);
 
         Set(menu, "mainPanel", column.gameObject);
         Set(menu, "mainFirstButton", first.gameObject);
@@ -814,16 +913,58 @@ public static partial class OutDriftBuilder
         flash.raycastTarget = false;
         Set(hud, "damageFlash", flash);
 
-        // Top left: health and shield.
-        Image tlPanel = Box(c, "Status Panel", Hex("0B0D1C", 0.55f), tl, new Vector2(28f, -28f), new Vector2(470f, 104f));
-        Edge(tlPanel, Hex("38BDF8", 0.35f));
-        Transform p = tlPanel.transform;
-        Label(p, "Health Label", "HEALTH", 22, tl, new Vector2(20f, -14f), new Vector2(120f, 30f), TextAlignmentOptions.Left, UiText, true);
-        Set(hud, "healthSegments", Pips(p, "Health Segment", 10, tl, new Vector2(130f, -18f), 32f, new Vector2(27f, 20f)));
-        Label(p, "Shield Label", "SHIELD", 22, tl, new Vector2(20f, -60f), new Vector2(110f, 30f), TextAlignmentOptions.Left, UiText, true);
-        Set(hud, "shieldPip", Box(p, "Shield Pip", UiBarBack, tl, new Vector2(130f, -64f), new Vector2(20f, 20f)));
-        Set(hud, "shieldText", Label(p, "Shield State", "OFF", 22, tl, new Vector2(162f, -60f), new Vector2(200f, 30f),
-                                     TextAlignmentOptions.Left, UiQuiet, true));
+        // Thin cyan rails round the screen with rose corner brackets (the menu's rails, very faint).
+        foreach (var (n, min, max, oMin, oMax) in new[]
+                 {
+                     ("Frame Top", new Vector2(0f, 1f), Vector2.one, new Vector2(22f, -22f), new Vector2(-22f, -20f)),
+                     ("Frame Bottom", Vector2.zero, new Vector2(1f, 0f), new Vector2(22f, 20f), new Vector2(-22f, 22f)),
+                     ("Frame Left", Vector2.zero, new Vector2(0f, 1f), new Vector2(20f, 22f), new Vector2(22f, -22f)),
+                     ("Frame Right", new Vector2(1f, 0f), Vector2.one, new Vector2(-22f, 22f), new Vector2(-20f, -22f)),
+                 })
+        {
+            RectTransform line = Stretch(c, n, min, max);
+            line.offsetMin = oMin;
+            line.offsetMax = oMax;
+            var li = line.gameObject.AddComponent<Image>();
+            li.color = Hex("38BDF8", 0.22f);
+            li.raycastTarget = false;
+        }
+        foreach (var (corner, sx, sy) in new[] { (tl, 1f, -1f), (tr, -1f, -1f), (bl, 1f, 1f), (new Vector2(1f, 0f), -1f, 1f) })
+        {
+            Box(c, "Bracket H", Rose, corner, new Vector2(sx * 16f, sy * 16f), new Vector2(46f, 3f));
+            Box(c, "Bracket V", Rose, corner, new Vector2(sx * 16f, sy * 16f), new Vector2(3f, 46f));
+        }
+
+        // Top left: HEALTH in 10 slanted segments and SHIELD as five blocks that empty as it runs out.
+        Transform p = Card(c, "Status Panel", tl, new Vector2(44f, -44f), new Vector2(486f, 112f)).transform;
+        Tech(Label(p, "Health Label", "HEALTH", 22, tl, new Vector2(20f, -18f), new Vector2(110f, 30f), TextAlignmentOptions.Left, UiText, true), false);
+        var segs = new List<Object>();
+        for (int i = 0; i < 10; i++)
+        {
+            Image seg = Box(p, "Health Segment " + (i + 1), Cyan, tl, new Vector2(128f + i * 34f, -22f), new Vector2(32f, 22f));
+            seg.sprite = sprSlant;
+            seg.type = Image.Type.Simple;
+            segs.Add(seg);
+        }
+        Set(hud, "healthSegments", segs);
+        Tech(Label(p, "Shield Label", "SHIELD", 22, tl, new Vector2(20f, -66f), new Vector2(110f, 30f), TextAlignmentOptions.Left, UiText, true), false);
+        Image shieldBack = Box(p, "Shield Blocks", Hex("2E3162", 0.9f), tl, new Vector2(130f, -72f), new Vector2(250f, 20f));
+        shieldBack.sprite = sprShieldBlocks;
+        shieldBack.type = Image.Type.Simple;
+        RectTransform sf = Stretch(shieldBack.transform, "Fill", Vector2.zero, Vector2.one);
+        var shieldFill = sf.gameObject.AddComponent<Image>();
+        shieldFill.sprite = sprShieldBlocks;
+        shieldFill.type = Image.Type.Filled;
+        shieldFill.fillMethod = Image.FillMethod.Horizontal;
+        shieldFill.fillAmount = 0f;
+        shieldFill.raycastTarget = false;
+        Set(hud, "shieldFill", shieldFill);
+        Set(hud, "shieldText", Tech(Label(p, "Shield State", "OFF", 22, tl, new Vector2(394f, -66f), new Vector2(80f, 30f),
+                                          TextAlignmentOptions.Left, UiQuiet, true), false));
+        Set(hud, "healthColor", Cyan);
+        Set(hud, "healthStartColor", Hex("2E9BDB"));
+        Set(hud, "pipColor", Cyan);
+        Set(hud, "shieldOnColor", Hex("7FE9FF"));
 
         // Top centre: wave number and banner.
         Set(hud, "waveText", Label(c, "Wave", "", 28, top, new Vector2(0f, -30f), new Vector2(400f, 40f),
@@ -832,33 +973,50 @@ public static partial class OutDriftBuilder
                                      TextAlignmentOptions.Center, Lavender, true));
 
         // Top right: crystals and the pause button.
-        Image trPanel = Box(c, "Crystal Panel", Hex("0B0D1C", 0.55f), tr, new Vector2(-118f, -28f), new Vector2(220f, 68f));
-        Edge(trPanel, Hex("38BDF8", 0.35f));
-        Image gem = Box(trPanel.transform, "Crystal Icon", Cyan, new Vector2(0f, 0.5f), new Vector2(30f, 0f), new Vector2(20f, 20f));
+        Transform cp = Card(c, "Crystal Panel", tr, new Vector2(-124f, -44f), new Vector2(290f, 64f)).transform;
+        Tech(Label(cp, "Crystals Label", "CRYSTALS", 22, new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(130f, 40f),
+                   TextAlignmentOptions.Left, UiQuiet, true), false);
+        Image gem = Box(cp, "Crystal Icon", Cyan, new Vector2(1f, 0.5f), new Vector2(-26f, 0f), new Vector2(16f, 16f));
         gem.rectTransform.pivot = new Vector2(0.5f, 0.5f);
         gem.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
-        Set(hud, "crystalsText", Label(trPanel.transform, "Crystals", "0", 36, new Vector2(1f, 0.5f), new Vector2(-18f, 0f),
-                                       new Vector2(150f, 50f), TextAlignmentOptions.Right, UiText, true));
-        Button pauseBtn = Btn(c, "Pause", tr, new Vector2(-28f, -28f), new Vector2(68f, 68f), hud.PauseButton);
+        Set(hud, "crystalsText", Tech(Label(cp, "Crystals", "0", 32, new Vector2(1f, 0.5f), new Vector2(-46f, 0f),
+                                            new Vector2(110f, 44f), TextAlignmentOptions.Right, Cyan, true), false));
+        Button pauseBtn = MenuBtn(c, "Pause", tr, new Vector2(-44f, -44f), new Vector2(64f, 64f), hud.PauseButton, false, 20);
         pauseBtn.GetComponentInChildren<TextMeshProUGUI>().text = "";
-        Box(pauseBtn.transform, "Bar Left", UiText, mid, new Vector2(-7f, 0f), new Vector2(8f, 28f)).rectTransform.pivot = mid;
-        Box(pauseBtn.transform, "Bar Right", UiText, mid, new Vector2(7f, 0f), new Vector2(8f, 28f)).rectTransform.pivot = mid;
+        Box(pauseBtn.transform, "Bar Left", UiText, mid, new Vector2(-7f, 0f), new Vector2(7f, 26f)).rectTransform.pivot = mid;
+        Box(pauseBtn.transform, "Bar Right", UiText, mid, new Vector2(7f, 0f), new Vector2(7f, 26f)).rectTransform.pivot = mid;
 
-        // Bottom left: weapon, levels and power-up timer.
-        Image blPanel = Box(c, "Weapon Panel", Hex("0B0D1C", 0.55f), bl, new Vector2(28f, 28f), new Vector2(470f, 120f));
-        Edge(blPanel, Hex("38BDF8", 0.35f));
-        Transform w = blPanel.transform;
-        Label(w, "Weapon Label", "WEAPON", 18, tl, new Vector2(20f, -12f), new Vector2(200f, 24f), TextAlignmentOptions.Left, UiQuiet, true);
-        Set(hud, "weaponText", Label(w, "Weapon Name", "BLASTER", 34, tl, new Vector2(20f, -34f), new Vector2(330f, 44f),
-                                     TextAlignmentOptions.Left, Cyan, true));
-        Label(w, "Rate Label", "RATE", 18, bl, new Vector2(20f, 14f), new Vector2(60f, 24f), TextAlignmentOptions.Left, UiQuiet, true);
-        Set(hud, "rateDots", Pips(w, "Rate Level", 3, bl, new Vector2(80f, 18f), 24f, new Vector2(18f, 16f)));
-        Label(w, "Spread Label", "SPREAD", 18, bl, new Vector2(170f, 14f), new Vector2(80f, 24f), TextAlignmentOptions.Left, UiQuiet, true);
-        Set(hud, "spreadDots", Pips(w, "Spread Level", 2, bl, new Vector2(255f, 18f), 24f, new Vector2(18f, 16f)));
-        Image timer = Bar(w, "Power Timer", Rose, new Vector2(1f, 1f), new Vector2(-70f, -48f), new Vector2(90f, 14f));
+        // Bottom left: weapon name (rose), round level pips and the power-up timer.
+        Transform w = Card(c, "Weapon Panel", bl, new Vector2(44f, 44f), new Vector2(486f, 112f)).transform;
+        Tech(Label(w, "Weapon Label", "WEAPON", 19, tl, new Vector2(20f, -12f), new Vector2(200f, 24f), TextAlignmentOptions.Left, UiQuiet, true), false);
+        TextMeshProUGUI weaponName = Label(w, "Weapon Name", "BLASTER", 32, tl, new Vector2(20f, -34f), new Vector2(330f, 42f),
+                                           TextAlignmentOptions.Left, Rose, true);
+        weaponName.textWrappingMode = TextWrappingModes.NoWrap;   // "SPREAD BLASTER" stays on one line
+        weaponName.enableAutoSizing = true;
+        weaponName.fontSizeMin = 22f;
+        weaponName.fontSizeMax = 32f;
+        TitleFont(weaponName);
+        Set(hud, "weaponText", weaponName);
+        List<Object> Dots(string n, int count, float x0)
+        {
+            var list = new List<Object>();
+            for (int i = 0; i < count; i++)
+            {
+                Image d = Box(w, n + " " + (i + 1), UiBarBack, bl, new Vector2(x0 + i * 24f, 16f), new Vector2(15f, 15f));
+                d.sprite = sprRoundPip;
+                d.type = Image.Type.Simple;
+                list.Add(d);
+            }
+            return list;
+        }
+        Tech(Label(w, "Rate Label", "RATE", 19, bl, new Vector2(20f, 11f), new Vector2(60f, 24f), TextAlignmentOptions.Left, UiQuiet, true), false);
+        Set(hud, "rateDots", Dots("Rate Level", 3, 80f));
+        Tech(Label(w, "Spread Label", "SPREAD", 19, bl, new Vector2(170f, 11f), new Vector2(80f, 24f), TextAlignmentOptions.Left, UiQuiet, true), false);
+        Set(hud, "spreadDots", Dots("Spread Level", 2, 254f));
+        Image timer = Bar(w, "Power Timer", Rose, new Vector2(1f, 1f), new Vector2(-70f, -50f), new Vector2(90f, 14f));
         Set(hud, "powerTimerFill", timer);
-        Set(hud, "powerTimerText", Label(w, "Power Timer Text", "", 22, new Vector2(1f, 1f), new Vector2(-16f, -40f),
-                                         new Vector2(52f, 30f), TextAlignmentOptions.Right, Rose, true));
+        Set(hud, "powerTimerText", Tech(Label(w, "Power Timer Text", "", 22, new Vector2(1f, 1f), new Vector2(-16f, -42f),
+                                              new Vector2(52f, 30f), TextAlignmentOptions.Right, Rose, true), false));
 
         // Crosshair: a dot and four short ticks, placed on the aim point every frame.
         RectTransform cross = Rect(c, "Crosshair", mid, Vector2.zero, new Vector2(64f, 64f));
@@ -888,32 +1046,30 @@ public static partial class OutDriftBuilder
         Set(hud, "bossFill", bossFill);
 
         // Pause and results.
-        GameObject pause = Panel(c, "Pause Panel", new Vector2(600f, 520f));
-        Label(pause.transform, "Heading", "PAUSED", 60, top, new Vector2(0f, -40f), new Vector2(500f, 80f),
-              TextAlignmentOptions.Center, Rose, true);
-        buttons.resume = Btn(pause.transform, "Resume", top, new Vector2(0f, -160f), new Vector2(380f, 76f), null);
-        buttons.restart = Btn(pause.transform, "Restart", top, new Vector2(0f, -260f), new Vector2(380f, 76f), null);
-        buttons.pauseMenu = Btn(pause.transform, "Main Menu", top, new Vector2(0f, -360f), new Vector2(380f, 76f), null);
+        // Pause and results: a centred rail column like the main menu's, over a dimmed game.
+        GameObject pause = RailColumn(c, "Pause Panel", out Transform pc);
+        TitleFrame(pc, "PAUSED", top, new Vector2(0f, -174f), 480f);
+        buttons.resume = Btn(pc, "Resume", top, new Vector2(0f, -420f), new Vector2(440f, 74f), null);
+        buttons.restart = Btn(pc, "Restart", top, new Vector2(0f, -520f), new Vector2(440f, 74f), null);
+        buttons.pauseMenu = Btn(pc, "Main Menu", top, new Vector2(0f, -620f), new Vector2(440f, 74f), null);
         Set(hud, "pausePanel", pause);
         Set(hud, "pauseFirstButton", buttons.resume.gameObject);
 
-        GameObject results = Panel(c, "Results Panel", new Vector2(800f, 760f));
-        Transform r = results.transform;
-        Label(r, "Heading", "SHIP LOST", 64, top, new Vector2(0f, -40f), new Vector2(700f, 80f), TextAlignmentOptions.Center,
-              Hex("FF5A36"), true);
+        GameObject results = RailColumn(c, "Results Panel", out Transform r);
+        TitleFrame(r, "SHIP LOST", top, new Vector2(0f, -174f), 500f, 64f);
         string[] rowsText = { "Wave reached", "Distance", "Score", "Crystals" };
         string[] fields = { "resultsWaveText", "resultsDistanceText", "resultsScoreText", "resultsCrystalsText" };
         for (int i = 0; i < rowsText.Length; i++)
         {
-            Label(r, rowsText[i] + " Label", rowsText[i].ToUpper(), 28, tl, new Vector2(100f, -160f - i * 66f), new Vector2(320f, 50f),
-                  TextAlignmentOptions.Left, UiQuiet);
-            Set(hud, fields[i], Label(r, rowsText[i] + " Value", "0", 36, tr, new Vector2(-100f, -160f - i * 66f),
-                                      new Vector2(300f, 50f), TextAlignmentOptions.Right, i == 3 ? Cyan : UiText, true));
+            Tech(Label(r, rowsText[i] + " Label", rowsText[i].ToUpper(), 28, tl, new Vector2(110f, -380f - i * 58f), new Vector2(260f, 48f),
+                       TextAlignmentOptions.Left, UiQuiet), false);
+            Set(hud, fields[i], Tech(Label(r, rowsText[i] + " Value", "0", 36, tr, new Vector2(-110f, -380f - i * 58f),
+                                           new Vector2(220f, 48f), TextAlignmentOptions.Right, i == 3 ? Cyan : UiText, true), false));
         }
-        Set(hud, "resultsBestText", Label(r, "Best", "BEST 0", 32, top, new Vector2(0f, -440f), new Vector2(600f, 50f),
-                                          TextAlignmentOptions.Center, Lavender, true));
-        buttons.again = Btn(r, "Play Again", top, new Vector2(0f, -520f), new Vector2(380f, 76f), null);
-        buttons.resultsMenu = Btn(r, "Main Menu", top, new Vector2(0f, -620f), new Vector2(380f, 76f), null);
+        Set(hud, "resultsBestText", Tech(Label(r, "Best", "BEST 0", 32, top, new Vector2(0f, -630f), new Vector2(480f, 50f),
+                                               TextAlignmentOptions.Center, Rose, true), false));
+        buttons.again = Btn(r, "Play Again", top, new Vector2(0f, -720f), new Vector2(440f, 74f), null);
+        buttons.resultsMenu = Btn(r, "Main Menu", top, new Vector2(0f, -820f), new Vector2(440f, 74f), null);
         Set(hud, "resultsPanel", results);
         Set(hud, "resultsFirstButton", buttons.again.gameObject);
         return hud;
@@ -931,13 +1087,11 @@ public static partial class OutDriftBuilder
         group.blocksRaycasts = false;
         Vector2 tl = new Vector2(0f, 1f), tr = new Vector2(1f, 1f), bl = new Vector2(0f, 0f), br = new Vector2(1f, 0f);
         Vector2 mid = new Vector2(0.5f, 0.5f), bottom = new Vector2(0.5f, 0f);
-        Color frameCol = Hex("8FB4C8", 0.55f), labelCol = Hex("A9C4D6", 0.75f);
+        Color frameCol = Hex("38BDF8", 0.55f), labelCol = Hex("38BDF8", 0.8f);
 
-        // Corner details and "TRANSMISSION IN PROGRESS..." labels.
+        // Corner details (the TRANSMISSION labels were removed in the UI redesign).
         var labels = new List<Object>();
         Box(panel, "Top Left Line", frameCol, tl, new Vector2(50f, -50f), new Vector2(36f, 2f));
-        labels.Add(Tech(Label(panel, "Top Label", "TRANSMISSION IN PROGRESS...", 22, tl, new Vector2(56f, -62f),
-                              new Vector2(500f, 30f), TextAlignmentOptions.Left, labelCol), false));
         Box(panel, "Top Right Line", frameCol, tr, new Vector2(-50f, -50f), new Vector2(40f, 2f));
         Box(panel, "Top Right Drop", frameCol, tr, new Vector2(-50f, -50f), new Vector2(2f, 40f));
 
@@ -949,7 +1103,7 @@ public static partial class OutDriftBuilder
             {
                 float env = Mathf.Sin(Mathf.PI * (i + 0.5f) / count);
                 float h = 6f + (float)rnd.NextDouble() * maxH * (0.4f + env * 0.6f);
-                Image bar = Box(panel, name + " " + (i + 1), Hex("8FB4C8", 0.7f), anchor, new Vector2(startX + dir * i * 7f, 70f), new Vector2(4f, h));
+                Image bar = Box(panel, name + " " + (i + 1), Hex("38BDF8", 0.6f), anchor, new Vector2(startX + dir * i * 7f, 70f), new Vector2(4f, h));
                 bar.rectTransform.pivot = new Vector2(0.5f, 0f);
                 bars.Add(bar.rectTransform);
             }
@@ -958,10 +1112,6 @@ public static partial class OutDriftBuilder
         Wave("Wave Right", br, -60f, -1f, 36, 34f);
         Box(panel, "Bottom Left Rail", frameCol, bl, new Vector2(56f, 60f), new Vector2(580f, 2f));
         Box(panel, "Bottom Right Rail", frameCol, br, new Vector2(-56f, 60f), new Vector2(580f, 2f));
-        labels.Add(Tech(Label(panel, "Bottom Left Label", "TRANSMISSION IN PROGRESS...", 22, bl, new Vector2(56f, 22f),
-                              new Vector2(500f, 30f), TextAlignmentOptions.Left, labelCol), false));
-        labels.Add(Tech(Label(panel, "Bottom Right Label", "TRANSMISSION IN PROGRESS...", 22, br, new Vector2(-56f, 22f),
-                              new Vector2(500f, 30f), TextAlignmentOptions.Right, labelCol), false));
         var prompt = Label(panel, "Prompt", "[ <color=#38BDF8>SPACE</color> TO CONTINUE / SKIP ]", 34, bottom, new Vector2(0f, 46f),
                            new Vector2(900f, 50f), TextAlignmentOptions.Center, UiText, true);
         Tech(prompt, false);
@@ -970,22 +1120,24 @@ public static partial class OutDriftBuilder
         RectTransform yearBox = Rect(panel, "Year", mid, new Vector2(0f, 300f), new Vector2(10f, 10f));
         yearBox.pivot = mid;
         var yearGroup = yearBox.gameObject.AddComponent<CanvasGroup>();
-        var yearText = Label(yearBox, "Year Text", "YEAR 2390.", 56, mid, Vector2.zero, new Vector2(460f, 80f),
+        var yearText = Label(yearBox, "Year Text", "YEAR 2390.", 52, mid, Vector2.zero, new Vector2(560f, 80f),
                              TextAlignmentOptions.Center, Color.white, true);
         yearText.rectTransform.pivot = mid;
+        TitleFont(yearText);
+        yearText.characterSpacing = 4f;
         Color bracket = Hex("38BDF8", 0.9f);
         foreach (float side in new[] { -1f, 1f })
         {
             string n = side < 0 ? "Left" : "Right";
-            Box(yearBox, "Bracket " + n, bracket, mid, new Vector2(side * 210f, 0f), new Vector2(3f, 74f)).rectTransform.pivot = mid;
-            Box(yearBox, "Bracket " + n + " Top", bracket, mid, new Vector2(side * 202f, 36f), new Vector2(16f, 3f)).rectTransform.pivot = mid;
-            Box(yearBox, "Bracket " + n + " Bottom", bracket, mid, new Vector2(side * 202f, -36f), new Vector2(16f, 3f)).rectTransform.pivot = mid;
+            Box(yearBox, "Bracket " + n, bracket, mid, new Vector2(side * 284f, 0f), new Vector2(3f, 74f)).rectTransform.pivot = mid;
+            Box(yearBox, "Bracket " + n + " Top", bracket, mid, new Vector2(side * 276f, 36f), new Vector2(16f, 3f)).rectTransform.pivot = mid;
+            Box(yearBox, "Bracket " + n + " Bottom", bracket, mid, new Vector2(side * 276f, -36f), new Vector2(16f, 3f)).rectTransform.pivot = mid;
             for (int i = 0; i < 14; i++)
             {
                 float env = 1f - i / 14f;
                 float h = 6f + (float)rnd.NextDouble() * 26f * env;
-                Image tick = Box(yearBox, "Year Wave " + n + " " + (i + 1), Hex("8FB4C8", 0.6f * env + 0.15f), mid,
-                                 new Vector2(side * (232f + i * 7f), 0f), new Vector2(3f, h));
+                Image tick = Box(yearBox, "Year Wave " + n + " " + (i + 1), Hex("38BDF8", 0.6f * env + 0.15f), mid,
+                                 new Vector2(side * (304f + i * 7f), 0f), new Vector2(3f, h));
                 tick.rectTransform.pivot = mid;
                 bars.Add(tick.rectTransform);
             }
@@ -1222,23 +1374,21 @@ public static partial class OutDriftBuilder
         Set(hud, "centerText", Label(c, "Center Text", "", 90, new Vector2(0.5f, 0.5f), new Vector2(0f, 160f),
                                      new Vector2(1800f, 140f), TextAlignmentOptions.Center, UiText, true));
 
-        GameObject pause = Panel(c, "Pause Panel", new Vector2(600f, 520f));
         Vector2 top = new Vector2(0.5f, 1f);
-        Label(pause.transform, "Heading", "PAUSED", 60, top, new Vector2(0f, -40f), new Vector2(500f, 80f),
-              TextAlignmentOptions.Center, Rose, true);
-        Button resume = Btn(pause.transform, "Resume", top, new Vector2(0f, -160f), new Vector2(380f, 76f), dm.Resume);
-        Btn(pause.transform, "Rematch", top, new Vector2(0f, -260f), new Vector2(380f, 76f), dm.Rematch);
-        Btn(pause.transform, "Main Menu", top, new Vector2(0f, -360f), new Vector2(380f, 76f), dm.GoToMenu);
+        GameObject pause = RailColumn(c, "Pause Panel", out Transform pc);
+        TitleFrame(pc, "PAUSED", top, new Vector2(0f, -174f), 480f);
+        Button resume = Btn(pc, "Resume", top, new Vector2(0f, -420f), new Vector2(440f, 74f), dm.Resume);
+        Btn(pc, "Rematch", top, new Vector2(0f, -520f), new Vector2(440f, 74f), dm.Rematch);
+        Btn(pc, "Main Menu", top, new Vector2(0f, -620f), new Vector2(440f, 74f), dm.GoToMenu);
         Set(hud, "pausePanel", pause);
         Set(hud, "pauseFirstButton", resume.gameObject);
 
-        GameObject results = Panel(c, "Results Panel", new Vector2(800f, 520f));
-        Set(hud, "resultsTitleText", Label(results.transform, "Winner", "PLAYER 1 WINS!", 64, top, new Vector2(0f, -40f),
-                                           new Vector2(760f, 90f), TextAlignmentOptions.Center, Lavender, true));
-        Set(hud, "resultsScoreText", Label(results.transform, "Rounds", "2 - 0", 48, top, new Vector2(0f, -140f),
-                                           new Vector2(500f, 70f), TextAlignmentOptions.Center));
-        Button again = Btn(results.transform, "Rematch", top, new Vector2(0f, -260f), new Vector2(380f, 76f), dm.Rematch);
-        Btn(results.transform, "Main Menu", top, new Vector2(0f, -360f), new Vector2(380f, 76f), dm.GoToMenu);
+        GameObject results = RailColumn(c, "Results Panel", out Transform rc);
+        Set(hud, "resultsTitleText", TitleFrame(rc, "PLAYER 1 WINS!", top, new Vector2(0f, -174f), 560f, 50f));
+        Set(hud, "resultsScoreText", Tech(Label(rc, "Rounds", "2 - 0", 52, top, new Vector2(0f, -380f), new Vector2(480f, 70f),
+                                                TextAlignmentOptions.Center, UiText, true), false));
+        Button again = Btn(rc, "Rematch", top, new Vector2(0f, -520f), new Vector2(440f, 74f), dm.Rematch);
+        Btn(rc, "Main Menu", top, new Vector2(0f, -620f), new Vector2(440f, 74f), dm.GoToMenu);
         Set(hud, "resultsPanel", results);
         Set(hud, "resultsFirstButton", again.gameObject);
         return hud;

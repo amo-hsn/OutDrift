@@ -6,7 +6,8 @@ using UnityEngine.UI;
 // =============================================================
 // EndlessHUD
 // PURPOSE: The Endless Run screen, kept to four quiet corners:
-//            top left:     HEALTH (10 segments) and SHIELD on / off
+//            top left:     HEALTH (10 segments, Deep Ion Blue to Cyan) and a SHIELD bar
+//                          that drains while the shield is up
 //            top centre:   wave number
 //            top right:    crystals and the pause button
 //            bottom left:  current weapon, its level pips and power-up timer
@@ -29,6 +30,8 @@ public class EndlessHUD : MonoBehaviour
     [Header("Top left: health and shield")]
     [SerializeField] private Image[] healthSegments = new Image[0];
     [SerializeField] private Image shieldPip;
+    [Tooltip("Optional filled bar: shows how much shield time is left.")]
+    [SerializeField] private Image shieldFill;
     [SerializeField] private TMP_Text shieldText;
 
     [Header("Top: wave and crystals")]
@@ -65,9 +68,13 @@ public class EndlessHUD : MonoBehaviour
     [SerializeField] private TMP_Text resultsBestText;
 
     [Header("Colours (palette)")]
-    [SerializeField] private Color healthColor = new Color32(0x38, 0xBD, 0xF8, 0xFF);   // Cyan Starlight
+    [SerializeField] private Color healthColor = new Color32(0x38, 0xBD, 0xF8, 0xFF);   // Cyan Starlight (last segment)
+    [Tooltip("First health segment; the segments shade from this to Health Color.")]
+    [SerializeField] private Color healthStartColor = new Color32(0x1D, 0x4E, 0xD8, 0xFF); // Deep Ion Blue
+    [Tooltip("Lit weapon level pips (Rate and Spread).")]
+    [SerializeField] private Color pipColor = new Color32(0xA8, 0x55, 0xF7, 0xFF);    // Electric Lavender
     [SerializeField] private Color lowHealthColor = new Color32(0xF4, 0x72, 0xB6, 0xFF); // Neon Rose
-    [SerializeField] private Color emptyColor = new Color32(0x1A, 0x1B, 0x3A, 0xCC);   // Midnight Indigo
+    [SerializeField] private Color emptyColor = new Color32(0x2E, 0x31, 0x62, 0xE6);   // lighter Midnight Indigo, visible on the panel
     [SerializeField] private Color shieldOnColor = new Color32(0xA8, 0x55, 0xF7, 0xFF); // Electric Lavender
     [SerializeField] private Color powerColor = new Color32(0xF4, 0x72, 0xB6, 0xFF);
 
@@ -130,7 +137,8 @@ public class EndlessHUD : MonoBehaviour
         for (int i = 0; i < healthSegments.Length; i++)
         {
             if (healthSegments[i] == null) continue;
-            Color c = i < lit ? (low ? lowHealthColor : healthColor) : emptyColor;
+            float t = healthSegments.Length > 1 ? i / (float)(healthSegments.Length - 1) : 1f;
+            Color c = i < lit ? (low ? lowHealthColor : Color.Lerp(healthStartColor, healthColor, t)) : emptyColor;
             if (i < lit) c.a *= pulse;
             healthSegments[i].color = c;
         }
@@ -140,6 +148,12 @@ public class EndlessHUD : MonoBehaviour
     {
         bool on = playerEffects != null && playerEffects.ShieldActive;
         if (shieldPip != null) shieldPip.color = on ? shieldOnColor : emptyColor;
+        if (shieldFill != null)
+        {
+            float left = on ? playerEffects.ShieldTimeLeft : 0f;
+            shieldFill.fillAmount = on ? left / Mathf.Max(0.01f, Mathf.Max(playerEffects.ShieldDuration, left)) : 0f;
+            shieldFill.color = shieldOnColor;
+        }
         if (shieldText != null)
         {
             shieldText.text = on ? "ON  " + Mathf.CeilToInt(playerEffects.ShieldTimeLeft) + "s" : "OFF";
@@ -154,9 +168,9 @@ public class EndlessHUD : MonoBehaviour
         if (weaponText != null) weaponText.text = laser ? "LASER" : playerWeapon.WeaponName;
 
         for (int i = 0; i < rateDots.Length; i++)
-            if (rateDots[i] != null) rateDots[i].color = i < playerWeapon.RateLevel ? healthColor : emptyColor;
+            if (rateDots[i] != null) rateDots[i].color = i < playerWeapon.RateLevel ? pipColor : emptyColor;
         for (int i = 0; i < spreadDots.Length; i++)
-            if (spreadDots[i] != null) spreadDots[i].color = i < playerWeapon.SpreadLevel ? healthColor : emptyColor;
+            if (spreadDots[i] != null) spreadDots[i].color = i < playerWeapon.SpreadLevel ? pipColor : emptyColor;
 
         float left = 0f, total = 1f;
         if (laser) { left = playerEffects.LaserTimeLeft; total = playerEffects.LaserDuration; }

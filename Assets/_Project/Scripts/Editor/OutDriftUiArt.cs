@@ -16,6 +16,14 @@ using UnityEngine;
 //            Grid             faint tiling grid for the menu background
 //            Streak           a shooting-star streak (bright head, fading tail)
 //            Soft Dot         a round glow (cursor glow, pointer dot)
+//          Panel art in the same language as the main menu (approved UI redesign):
+//            Column Rail      centred full-height column (Pause, results): the menu's stepped rails
+//            Wide Rail        full-screen frame (Shop, Controls): stepped rails down both sides
+//            Card Frame       dark card with a thin cyan edge and corner ticks (Shop upgrades, HUD panels)
+//            Key Cap          small dark key box with a cyan outline (Controls)
+//            Slant Segment    slanted health segment (HUD)
+//            Shield Blocks    five blocks, used as a filled bar (HUD shield)
+//            Round Pip        small solid circle (HUD weapon level pips)
 //          Also creates the TextMesh Pro font assets for Orbitron (titles,
 //          buttons) and Rajdhani (labels, prompts) from Assets/_Project/Fonts.
 // ATTACH TO: nothing (editor build step, called by Build Everything).
@@ -24,6 +32,7 @@ public static partial class OutDriftBuilder
 {
     const string UiDir = Root + "/UI/Generated";
     static Sprite sprRail, sprPanel, sprButton, sprButtonSel, sprGlowLine, sprGrid, sprStreak, sprDot;
+    static Sprite sprColRail, sprWideRail, sprCard, sprKeyCap, sprSlant, sprShieldBlocks, sprRoundPip;
     static TMP_FontAsset fontTitle, fontLabel;
 
     static void BuildUiArt()
@@ -40,6 +49,17 @@ public static partial class OutDriftBuilder
         sprGrid = SaveSprite("Grid", Grid(128, 32), Vector4.zero, true);
         sprStreak = SaveSprite("Streak", Streak(256, 16), Vector4.zero);
         sprDot = SaveSprite("Soft Dot", Dot(64), Vector4.zero);
+
+        // Panels and HUD in the main menu's style (same rail drawing, same cyan and rose).
+        sprColRail = SaveSprite("Column Rail", ColumnRail(cyan), Vector4.zero);
+        sprWideRail = SaveSprite("Wide Rail", WideRail(cyan), Vector4.zero);
+        sprCard = SaveSprite("Card Frame", Frame(192, 192, 0, 1.4f, Hex("0A0F1F", 0.86f), new Color(cyan.r, cyan.g, cyan.b, 0.6f), false, true),
+                             new Vector4(22, 22, 22, 22));
+        sprKeyCap = SaveSprite("Key Cap", Frame(96, 48, 0, 1.6f, Hex("0E1122", 0.92f), new Color(cyan.r, cyan.g, cyan.b, 0.8f), false, false),
+                               new Vector4(14, 14, 14, 14));
+        sprSlant = SaveSprite("Slant Segment", Slant(40, 24, 8), Vector4.zero);
+        sprShieldBlocks = SaveSprite("Shield Blocks", Blocks(250, 20, 5, 8), Vector4.zero);
+        sprRoundPip = SaveSprite("Round Pip", Circle(32), Vector4.zero);
 
         fontTitle = MakeFont("Orbitron.ttf", "Orbitron SDF");
         fontLabel = MakeFont("Rajdhani-Bold.ttf", "Rajdhani SDF");
@@ -123,7 +143,6 @@ public static partial class OutDriftBuilder
     /// the top and bottom and step outward around the title, like the menu reference.</summary>
     static Texture2D MenuRail(Color cyan, Color rose)
     {
-        const int W = 720, H = 1080;
         // Paths in texture pixels, y measured from the TOP.
         Vector2[] left =
         {
@@ -135,6 +154,41 @@ public static partial class OutDriftBuilder
             new Vector2(628, -20), new Vector2(628, 150), new Vector2(666, 186), new Vector2(666, 298), new Vector2(628, 334),
             new Vector2(628, 876), new Vector2(612, 892), new Vector2(612, 1100)
         };
+        return Rails(720, 1080, left, right, cyan, 0.9f);
+    }
+
+    /// <summary>The menu rails mirrored into a centred column (Pause and results), 640x1080.</summary>
+    static Texture2D ColumnRail(Color cyan)
+    {
+        Vector2[] left =
+        {
+            new Vector2(60, -20), new Vector2(60, 140), new Vector2(28, 172), new Vector2(28, 300), new Vector2(60, 332),
+            new Vector2(60, 880), new Vector2(84, 904), new Vector2(84, 1100)
+        };
+        return Rails(640, 1080, left, Mirror(left, 640), cyan, 0.88f);
+    }
+
+    /// <summary>Full-screen frame (Shop, Controls): the menu rails down both screen edges, 1920x1080.</summary>
+    static Texture2D WideRail(Color cyan)
+    {
+        Vector2[] left =
+        {
+            new Vector2(48, -20), new Vector2(48, 110), new Vector2(22, 136), new Vector2(22, 250), new Vector2(48, 276),
+            new Vector2(48, 880), new Vector2(76, 906), new Vector2(76, 1100)
+        };
+        return Rails(1920, 1080, left, Mirror(left, 1920), cyan, 0.86f);
+    }
+
+    static Vector2[] Mirror(Vector2[] path, int w)
+    {
+        var o = new Vector2[path.Length];
+        for (int i = 0; i < path.Length; i++) o[i] = new Vector2(w - path[i].x, path[i].y);
+        return o;
+    }
+
+    /// <summary>Dark translucent fill between two stepped rails, each with a glow, a bright core and a thin inner rail.</summary>
+    static Texture2D Rails(int W, int H, Vector2[] left, Vector2[] right, Color cyan, float fillAlpha)
+    {
         Vector2[] Inset(Vector2[] path, float dx)
         {
             var o = new Vector2[path.Length];
@@ -150,7 +204,7 @@ public static partial class OutDriftBuilder
         }
         var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
         var px = new Color[W * H];
-        Color fill = Hex("0A0F1F", 0.9f);
+        Color fill = Hex("0A0F1F", fillAlpha);
         for (int ty = 0; ty < H; ty++)
         for (int x = 0; x < W; x++)
         {
@@ -163,6 +217,8 @@ public static partial class OutDriftBuilder
                 float shade = 0.85f + 0.15f * Mathf.Sin(q.y / H * Mathf.PI);
                 c = new Color(fill.r * shade, fill.g * shade, fill.b * shade, fill.a);
             }
+            // Far from both rails nothing but the fill shows (keeps the full-screen frame quick to draw).
+            if (Mathf.Min(Mathf.Abs(q.x - lx), Mathf.Abs(q.x - rx)) > 60f) { px[ty * W + x] = c; continue; }
             float dOuter = Mathf.Min(Dist(left, q), Dist(right, q));
             float dInner = Mathf.Min(Dist(innerL, q), Dist(innerR, q));
             // Glow, bright core, then the thin inner rail.
@@ -176,6 +232,51 @@ public static partial class OutDriftBuilder
             px[ty * W + x] = c;
         }
         tex.SetPixels(px);
+        tex.Apply();
+        return tex;
+    }
+
+    /// <summary>Slanted (parallelogram) segment, white, for tinting.</summary>
+    static Texture2D Slant(int w, int h, int slant)
+    {
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+        {
+            float off = slant * (y / (float)(h - 1));            // top row shifted right
+            float l = x + 0.5f - off, r = (w - slant) - (x + 0.5f - off);
+            float a = Mathf.Clamp01(Mathf.Min(l, r) + 0.5f) * Mathf.Clamp01(Mathf.Min(y + 1f, h - y));
+            tex.SetPixel(x, y, new Color(1, 1, 1, a));
+        }
+        tex.Apply();
+        return tex;
+    }
+
+    /// <summary>A row of equal blocks with gaps, white; used as a filled bar so it empties block by block.</summary>
+    static Texture2D Blocks(int w, int h, int count, int gap)
+    {
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        float bw = (w - gap * (count - 1)) / (float)count;
+        for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+        {
+            float u = x % (bw + gap);
+            tex.SetPixel(x, y, new Color(1, 1, 1, u < bw ? 1f : 0f));
+        }
+        tex.Apply();
+        return tex;
+    }
+
+    static Texture2D Circle(int size)
+    {
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        float r = size * 0.5f - 1f;
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(size * 0.5f, size * 0.5f));
+            tex.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(r - d + 0.5f)));
+        }
         tex.Apply();
         return tex;
     }

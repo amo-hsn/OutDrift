@@ -362,10 +362,11 @@ In Endless Run, the keyboard and any gamepad control the ship.
 
 ### EndlessHUD.cs
 - **Purpose:** the Endless screen, kept to four quiet corners:
-  - top left: HEALTH in 10 segments (pulses rose when low) and SHIELD on/off with seconds left
+  - top left: HEALTH in 10 slanted cyan segments (pulses rose when low), and SHIELD as five blocks that empty as the shield runs out, with the seconds left
   - top centre: the wave number
   - top right: crystals and the pause button
-  - bottom left: weapon name, RATE and SPREAD pips, and the power-up timer
+  - bottom left: weapon name in rose (kept on one line, so SPREAD BLASTER fits), round RATE and SPREAD pips, and the power-up timer
+  - a faint cyan frame round the screen with rose corner brackets, in the main menu's style
 
   It also draws the crosshair (where shots land), the pickup message, the boss health bar (labelled FLAGSHIP 2187), the countdown, a soft damage flash, and the Pause and Results panels. There is no hint line at the bottom. It hides during the story.
 - **Attach to:** UI > HUD Canvas (EndlessRun).
@@ -378,8 +379,8 @@ In Endless Run, the keyboard and any gamepad control the ship.
 - **Attach to:** UI > Story Canvas (EndlessRun).
 
 ### MenuButtonFX.cs
-- **Purpose:** the menu button look. While a button is selected or hovered, its frame turns rose-pink, the label brightens and a pointer (line + glowing dot) appears on its left. Hovering also selects the button, so only one is ever highlighted.
-- **Attach to:** Start, Multiplayer, Shop, Controls and Quit, and the Buy and Back buttons (MainMenu).
+- **Purpose:** the button look. While a button is selected or hovered its frame swaps to the selected sprite: rose-pink, with a pointer line and glowing dot on the left (the main menu look, used on every panel too). Hovering also selects the button, so only one is ever highlighted.
+- **Attach to:** Start, Multiplayer, Shop, Controls and Quit (MainMenu), and every panel button: Buy, Back, and the Pause and Results buttons in both modes.
 
 ### MenuStreaks.cs
 - **Purpose:** shooting-star streaks that fly down-left across the right side of the menu at random speeds and lengths.
@@ -393,7 +394,9 @@ In Endless Run, the keyboard and any gamepad control the ship.
 - **Purpose:** the Shop panel. Three upgrades with 3 levels each:
   - Health Plating (+20 health per level): 50 / 100 / 200 crystals
   - Weapon Core: 60 / 120 / 240
-  - Power Cells: 40 / 80 / 160
+  - Power Cells (shields, lasers and power shots last 25% longer per level): 40 / 80 / 160
+
+  The Shop fills the whole screen: one card per upgrade with its level as text and as three pips, the price and a Buy button, and the crystal bank in the corner.
 - **Attach to:** UI > Menu Canvas > Shop Panel.
 
 ### DuelHUD.cs
