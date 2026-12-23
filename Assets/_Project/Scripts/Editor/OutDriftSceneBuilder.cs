@@ -987,7 +987,7 @@ public static partial class OutDriftBuilder
         Box(pauseBtn.transform, "Bar Right", UiText, mid, new Vector2(7f, 0f), new Vector2(7f, 26f)).rectTransform.pivot = mid;
 
         // Bottom left: weapon name (rose), round level pips and the power-up timer.
-        Transform w = Card(c, "Weapon Panel", bl, new Vector2(44f, 44f), new Vector2(486f, 112f)).transform;
+        Transform w = Card(c, "Weapon Panel", bl, new Vector2(44f, 44f), new Vector2(560f, 112f)).transform;
         Tech(Label(w, "Weapon Label", "WEAPON", 19, tl, new Vector2(20f, -12f), new Vector2(200f, 24f), TextAlignmentOptions.Left, UiQuiet, true), false);
         TextMeshProUGUI weaponName = Label(w, "Weapon Name", "BLASTER", 32, tl, new Vector2(20f, -34f), new Vector2(330f, 42f),
                                            TextAlignmentOptions.Left, Rose, true);
@@ -1013,10 +1013,20 @@ public static partial class OutDriftBuilder
         Set(hud, "rateDots", Dots("Rate Level", 3, 80f));
         Tech(Label(w, "Spread Label", "SPREAD", 19, bl, new Vector2(170f, 11f), new Vector2(80f, 24f), TextAlignmentOptions.Left, UiQuiet, true), false);
         Set(hud, "spreadDots", Dots("Spread Level", 2, 254f));
-        Image timer = Bar(w, "Power Timer", Rose, new Vector2(1f, 1f), new Vector2(-70f, -50f), new Vector2(90f, 14f));
+        // Drawn ammunition icon on the right (blaster bolt, spread, power shot or twin laser), timer under it.
+        Image ammo = Box(w, "Ammo Icon", Hex("7FD3FF"), new Vector2(1f, 1f), new Vector2(-24f, -12f), new Vector2(112f, 70f));
+        ammo.sprite = sprAmmoBlaster;
+        ammo.type = Image.Type.Simple;
+        ammo.preserveAspect = true;
+        Set(hud, "weaponIcon", ammo);
+        Set(hud, "blasterIcon", sprAmmoBlaster);
+        Set(hud, "spreadIcon", sprAmmoSpread);
+        Set(hud, "powerShotIcon", sprAmmoPower);
+        Set(hud, "laserIcon", sprAmmoLaser);
+        Image timer = Bar(w, "Power Timer", Rose, new Vector2(1f, 0f), new Vector2(-24f, 14f), new Vector2(112f, 10f));
         Set(hud, "powerTimerFill", timer);
-        Set(hud, "powerTimerText", Tech(Label(w, "Power Timer Text", "", 22, new Vector2(1f, 1f), new Vector2(-16f, -42f),
-                                              new Vector2(52f, 30f), TextAlignmentOptions.Right, Rose, true), false));
+        Set(hud, "powerTimerText", Tech(Label(w, "Power Timer Text", "", 22, new Vector2(1f, 0f), new Vector2(-142f, 8f),
+                                              new Vector2(52f, 26f), TextAlignmentOptions.Right, Rose, true), false));
 
         // Crosshair: a dot and four short ticks, placed on the aim point every frame.
         RectTransform cross = Rect(c, "Crosshair", mid, Vector2.zero, new Vector2(64f, 64f));

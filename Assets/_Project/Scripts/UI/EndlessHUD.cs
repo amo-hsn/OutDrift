@@ -10,7 +10,7 @@ using UnityEngine.UI;
 //                          that drains while the shield is up
 //            top centre:   wave number
 //            top right:    crystals and the pause button
-//            bottom left:  current weapon, its level pips and power-up timer
+//            bottom left:  current weapon with a drawn icon of its ammunition, its level pips and power-up timer
 //          plus the crosshair (where every shot will land), a short pickup
 //          message under it, the boss health bar, the countdown, a red edge
 //          flash when hit, and the Pause and Results panels.
@@ -40,6 +40,15 @@ public class EndlessHUD : MonoBehaviour
 
     [Header("Bottom left: weapon")]
     [SerializeField] private TMP_Text weaponText;
+    [Tooltip("Drawn icon of the ammunition in use; swapped to the sprite and colour below.")]
+    [SerializeField] private Image weaponIcon;
+    [SerializeField] private Sprite blasterIcon;
+    [SerializeField] private Sprite spreadIcon;
+    [SerializeField] private Sprite powerShotIcon;
+    [SerializeField] private Sprite laserIcon;
+    [SerializeField] private Color blasterColor = new Color32(0x7F, 0xD3, 0xFF, 0xFF);   // player shot
+    [SerializeField] private Color powerShotColor = new Color32(0xFF, 0xD1, 0xEA, 0xFF); // heavy shot
+    [SerializeField] private Color laserColor = new Color32(0xFF, 0x5C, 0xF0, 0xFF);     // laser beam
     [SerializeField] private Image[] rateDots = new Image[0];
     [SerializeField] private Image[] spreadDots = new Image[0];
     [SerializeField] private Image powerTimerFill;
@@ -166,6 +175,14 @@ public class EndlessHUD : MonoBehaviour
         if (playerWeapon == null) return;
         bool laser = playerEffects != null && playerEffects.LaserActive;
         if (weaponText != null) weaponText.text = laser ? "LASER" : playerWeapon.WeaponName;
+        if (weaponIcon != null)
+        {
+            // Same order as the weapon name: laser, then power shot, then spread, else the plain blaster.
+            Sprite icon = laser ? laserIcon : playerWeapon.PowerShotActive ? powerShotIcon
+                        : playerWeapon.SpreadLevel > 0 ? spreadIcon : blasterIcon;
+            if (icon != null && weaponIcon.sprite != icon) weaponIcon.sprite = icon;
+            weaponIcon.color = laser ? laserColor : playerWeapon.PowerShotActive ? powerShotColor : blasterColor;
+        }
 
         for (int i = 0; i < rateDots.Length; i++)
             if (rateDots[i] != null) rateDots[i].color = i < playerWeapon.RateLevel ? pipColor : emptyColor;

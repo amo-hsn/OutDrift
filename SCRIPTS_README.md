@@ -365,7 +365,7 @@ In Endless Run, the keyboard and any gamepad control the ship.
   - top left: HEALTH in 10 slanted cyan segments (pulses rose when low), and SHIELD as five blocks that empty as the shield runs out, with the seconds left
   - top centre: the wave number
   - top right: crystals and the pause button
-  - bottom left: weapon name in rose (kept on one line, so SPREAD BLASTER fits), round RATE and SPREAD pips, and the power-up timer
+  - bottom left: weapon name in rose (kept on one line, so SPREAD BLASTER fits), a drawn icon of the ammunition in the shots' own colour (one cyan bolt for Blaster, three fanned bolts for Spread Blaster, a big pink shot for Power Shot, twin magenta beams for Laser), round RATE and SPREAD pips, and the power-up timer
   - a faint cyan frame round the screen with rose corner brackets, in the main menu's style
 
   It also draws the crosshair (where shots land), the pickup message, the boss health bar (labelled FLAGSHIP 2187), the countdown, a soft damage flash, and the Pause and Results panels. There is no hint line at the bottom. It hides during the story.

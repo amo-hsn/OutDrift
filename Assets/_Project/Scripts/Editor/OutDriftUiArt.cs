@@ -24,6 +24,8 @@ using UnityEngine;
 //            Slant Segment    slanted health segment (HUD)
 //            Shield Blocks    five blocks, used as a filled bar (HUD shield)
 //            Round Pip        small solid circle (HUD weapon level pips)
+//            Ammo Blaster / Ammo Spread / Ammo Power Shot / Ammo Laser
+//                             drawn ammunition icons for the HUD weapon panel (white, tinted in Unity)
 //          Also creates the TextMesh Pro font assets for Orbitron (titles,
 //          buttons) and Rajdhani (labels, prompts) from Assets/_Project/Fonts.
 // ATTACH TO: nothing (editor build step, called by Build Everything).
@@ -33,6 +35,7 @@ public static partial class OutDriftBuilder
     const string UiDir = Root + "/UI/Generated";
     static Sprite sprRail, sprPanel, sprButton, sprButtonSel, sprGlowLine, sprGrid, sprStreak, sprDot;
     static Sprite sprColRail, sprWideRail, sprCard, sprKeyCap, sprSlant, sprShieldBlocks, sprRoundPip;
+    static Sprite sprAmmoBlaster, sprAmmoSpread, sprAmmoPower, sprAmmoLaser;
     static TMP_FontAsset fontTitle, fontLabel;
 
     static void BuildUiArt()
@@ -60,6 +63,18 @@ public static partial class OutDriftBuilder
         sprSlant = SaveSprite("Slant Segment", Slant(40, 24, 8), Vector4.zero);
         sprShieldBlocks = SaveSprite("Shield Blocks", Blocks(250, 20, 5, 8), Vector4.zero);
         sprRoundPip = SaveSprite("Round Pip", Circle(32), Vector4.zero);
+        // Ammunition icons, pointing right (the way the shots fly across the panel).
+        sprAmmoBlaster = SaveSprite("Ammo Blaster", Ammo(new[] { (new Vector2(34, 40), new Vector2(108, 40), 5.5f) }), Vector4.zero);
+        sprAmmoSpread = SaveSprite("Ammo Spread", Ammo(new[]
+        {
+            (new Vector2(30, 40), new Vector2(104, 40), 5f), (new Vector2(30, 34), new Vector2(98, 12), 5f),
+            (new Vector2(30, 46), new Vector2(98, 68), 5f),
+        }), Vector4.zero);
+        sprAmmoPower = SaveSprite("Ammo Power Shot", Ammo(new[] { (new Vector2(48, 40), new Vector2(100, 40), 13f) }, 2.2f), Vector4.zero);
+        sprAmmoLaser = SaveSprite("Ammo Laser", Ammo(new[]
+        {
+            (new Vector2(8, 28), new Vector2(120, 28), 3.5f), (new Vector2(8, 52), new Vector2(120, 52), 3.5f),
+        }, 1.4f, false), Vector4.zero);
 
         fontTitle = MakeFont("Orbitron.ttf", "Orbitron SDF");
         fontLabel = MakeFont("Rajdhani-Bold.ttf", "Rajdhani SDF");
@@ -262,6 +277,41 @@ public static partial class OutDriftBuilder
         {
             float u = x % (bw + gap);
             tex.SetPixel(x, y, new Color(1, 1, 1, u < bw ? 1f : 0f));
+        }
+        tex.Apply();
+        return tex;
+    }
+
+    /// <summary>Ammunition icon, 128x80: glowing capsule shots (start, end, radius), each with a bright core,
+    /// a soft glow and (for bolts) a fading tail behind it.</summary>
+    static Texture2D Ammo((Vector2 a, Vector2 b, float r)[] shots, float glow = 1f, bool tail = true)
+    {
+        const int W = 128, H = 80;
+        var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
+        for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+        {
+            var q = new Vector2(x + 0.5f, y + 0.5f);
+            float a = 0f;
+            foreach (var (s0, s1, r) in shots)
+            {
+                float d = SegDist(q, s0, s1) - r;
+                float core = Mathf.Clamp01(0.5f - d);                       // solid shot
+                // Soft glow that reaches zero well inside the texture, so no box edge shows.
+                float halo = Mathf.Max(0f, Mathf.Exp(-Mathf.Max(0f, d) / (3f * glow)) * 0.5f - 0.03f);
+                float t = 0f;
+                if (tail)
+                {
+                    // Fading trail behind the shot (opposite the flight direction).
+                    Vector2 dir = (s1 - s0).normalized;
+                    Vector2 back0 = s0 - dir * 26f;
+                    float along = Mathf.Clamp01(Vector2.Dot(q - back0, dir) / 26f);
+                    float dt = SegDist(q, back0, s0) - r * 0.55f;
+                    t = Mathf.Clamp01(0.5f - dt) * along * 0.55f;
+                }
+                a = Mathf.Max(a, Mathf.Max(core, Mathf.Max(halo, t)));
+            }
+            tex.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(a)));
         }
         tex.Apply();
         return tex;
