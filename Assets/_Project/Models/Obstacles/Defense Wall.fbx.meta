@@ -77,6 +77,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Dead Cyan
+    second: {fileID: 2100000, guid: ebcb48fc46dd6124e88477be1b65a43c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Dead Window
     second: {fileID: 2100000, guid: 005e5f96400f9244e9a051c50f7e296e, type: 2}
   - first:
@@ -114,6 +119,36 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Engine Pink
     second: {fileID: 2100000, guid: 3e26b256838626d45a3739fda86ec2e1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Faction Bronze
+    second: {fileID: 2100000, guid: 5eb9065a7d6a15c44a1471c8ab58fb7f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Faction Dark
+    second: {fileID: 2100000, guid: 7af38decf86976e4f874ef7e16b3750b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Faction Engine
+    second: {fileID: 2100000, guid: 15de87175559d8b4380ea56943f195d3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Faction Glow
+    second: {fileID: 2100000, guid: 5ba1fdf99515e164fbc911af0d559208, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Faction Plate
+    second: {fileID: 2100000, guid: 96eefce4ab3e2f14f82467b885b240d2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Faction Plum
+    second: {fileID: 2100000, guid: cda94462a73f34c41a971a33cfda92c5, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -167,6 +202,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Magenta Light
+    second: {fileID: 2100000, guid: 1dfcb28213aa95741be1e393cfce2f30, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Meteor Rock
     second: {fileID: 2100000, guid: be01a213f5ab96248b6cc68ec59b23ae, type: 2}
   - first:
@@ -179,6 +219,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Nav Red
     second: {fileID: 2100000, guid: 0c8877fc32a232943a7faa6500f1a4e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Navy Panel
+    second: {fileID: 2100000, guid: 9592c85c456cc324a8faa6ea4f85a8b2, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -222,6 +267,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Repair Glow
+    second: {fileID: 2100000, guid: 5a5d2ca3724d3b3459d364854798d9f5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Rock
     second: {fileID: 2100000, guid: 6aecffae7fd787e4abe7272097c7b31d, type: 2}
   - first:
@@ -249,6 +299,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Rust
     second: {fileID: 2100000, guid: 2f31e2aa6435cf24b8a7e48caf2dae0e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Scorch
+    second: {fileID: 2100000, guid: 917c96f90dc99d7478fd0cba6e6b2de1, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -307,6 +362,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Spark
+    second: {fileID: 2100000, guid: 482107315b56e434abb393bfa81bcf10, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Spire Crystal
     second: {fileID: 2100000, guid: 645f204f343a7904f81970bc7e41c2e5, type: 2}
   - first:
@@ -314,6 +374,21 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Station Dark
     second: {fileID: 2100000, guid: d452580d5dcf93b458e4f4696f681bbe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Station Deck
+    second: {fileID: 2100000, guid: 8fa405dcebe174b4ab76deb7b50e15af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Station Hull
+    second: {fileID: 2100000, guid: ff242120fa71ba74b986f054fcefdd58, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Station Navy
+    second: {fileID: 2100000, guid: d924f6060d3f2194a94aa42a8a44a489, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -344,6 +419,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Warm Light
     second: {fileID: 2100000, guid: d2138becba8a3b942ab15e021069d779, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Wreck Dark
+    second: {fileID: 2100000, guid: b8a9b904c4994b345b280423b1e5865f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Wreck Hull
+    second: {fileID: 2100000, guid: d34808db594ce334ea51764a16406d38, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

@@ -101,6 +101,7 @@ Steps 1–3 are all you need to play.
 | Step | Tool | Output |
 |---|---|---|
 | Version 2 models (21) | `Tools/Blender/build_models_v2.py` (shapes in `models_v2.py`) | `Assets/_Project/Models/<Category>/*.fbx` |
+| Version 3 models (23): enemy fleet, obstacles, meteors, power pods, Repair Kit, abilities, PvP arena | `Tools/Blender/build_models_v3.py` (shapes in `models_v3.py`, built from the concept sheets in `Tools/Blender/Concepts`) | `Assets/_Project/Models/<Category>/*.fbx` (replaces the v2 versions of the same models) |
 | Skybox | `Tools/Blender/build_sky_v2.py` | `Assets/_Project/Textures/Space Sky.png` (4096×2048) |
 | Concept sheets for review | `Tools/Blender/render_concepts.py` | `Tools/Blender/Previews/v2/*.png` |
 | Sound effects | ElevenLabs (chosen takes, trimmed and levelled); `Tools/Audio/make_sfx.py` only fills in missing files | `Assets/_Project/Audio/SFX/*.wav` |
@@ -108,13 +109,16 @@ Steps 1–3 are all you need to play.
 
 **Regenerate assets (PowerShell, from the project folder):**
 
-All version 2 models:
+All models (run version 2 first, then version 3, which replaces the redesigned ones):
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup -P Tools/Blender/build_models_v2.py
 ```
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup -P Tools/Blender/build_models_v3.py
+```
 Only some models:
 ```powershell
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup -P Tools/Blender/build_models_v2.py -- "Player Ship" "Enemy Drone"
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup -P Tools/Blender/build_models_v3.py -- "Enemy Boss" "Power Laser"
 ```
 Skybox (add `planet` after the file name for a ringed planet):
 ```powershell

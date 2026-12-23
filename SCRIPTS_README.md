@@ -17,7 +17,7 @@ Each script below lists:
 
 You normally don't wire anything by hand. **Tools > OutDrift > Build Everything** creates every material, prefab and scene with all slots filled. This reference tells you what the builder did, so you can change it, explain it, or rebuild a piece by hand.
 
-There are 49 scripts: 43 gameplay scripts and 6 editor tools. There is also one shader, `Shaders/Crystal.shader`.
+There are 50 scripts: 44 gameplay scripts and 6 editor tools. There is also one shader, `Shaders/Crystal.shader`.
 
 ---
 
@@ -309,15 +309,20 @@ In Endless Run, the keyboard and any gamepad control the ship.
   |---|---|
   | Crystal | +1 crystal |
   | Crystal Cluster | +5 crystals |
-  | Repair Kit | +30 health |
+  | Repair Kit | +35 health |
   | Power Shield | 8 s shield |
-  | Power Laser | 4 s twin lasers |
+  | Power Laser | 40 s twin lasers (4 s in Versus) |
   | Power Shot | 10 s Heavy Shots |
   | Power Fire Rate | +1 rate level |
   | Power Spread | +1 spread level |
 
   A short message appears under the crosshair (for example "SPREAD UP").
-- **Attach to:** the 8 prefabs above (Prefabs/Pickups). The power pods share one model; only the core colour differs: Shield lavender, Laser rose, Power Shot white, Fire Rate cyan, Spread blue.
+- **Attach to:** the 8 prefabs above (Prefabs/Pickups). Each power pod has its own model with its own hologram icon, so they can be told apart by shape as well as colour: Fire Rate yellow lightning bolt, Laser magenta beam, Shield lavender shield, Power Shot white bullet, Spread cyan arrows.
+
+### PickupGlow.cs
+- **Purpose:** makes pickups easy to spot from far away. A soft additive halo always faces the camera, and the halo and the pickup's point light pulse together (each pickup at its own phase).
+- **Attach to:** every pickup prefab root (Prefabs/Pickups). The builder adds a child quad "Halo" (additive material in the pickup's glow colour) and a child Light "Glow" (range 12, intensity 5).
+- **Inspector:** Halo = the Halo child, Glow Light = the Glow child, Halo Size about 2.6x the pickup radius, Pulse Speed 3, Pulse Amount 0.25.
 
 ### SpaceRock.cs
 - **Purpose:** a meteor with real physics. Meteors bump each other, and a ship that rams one knocks it away with a spin. A Large meteor shot apart splits into 3 Small ones. `Push()` adds drift (used by Meteor Shower).

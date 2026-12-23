@@ -56,6 +56,16 @@ public static partial class OutDriftBuilder
         ("Pod Shell", "3A4050", 0.70f, 0.40f, 0f), ("Pod Core", "38BDF8", 0f, 0.20f, 3.0f),
         ("Arena Floor", "8E8794", 0.05f, 0.85f, 0f), ("Arena Stone", "6E6878", 0.10f, 0.80f, 0f),
         ("Arena Light", "F472B6", 0f, 0.30f, 2.5f), ("Meteor Rock", "4A4250", 0f, 0.88f, 0f),
+        // Version 3 (approved redesigns): same names as Tools/Blender/models_v3.py.
+        ("Faction Bronze", "6B5444", 0.55f, 0.42f, 0f), ("Faction Plate", "4A3A33", 0.60f, 0.48f, 0f),
+        ("Faction Dark", "241A22", 0.65f, 0.55f, 0f), ("Faction Plum", "3B1E54", 0.50f, 0.50f, 0f),
+        ("Faction Glow", "FF5A36", 0f, 0.25f, 3.2f), ("Faction Engine", "FF7A4D", 0f, 0.20f, 4.0f),
+        ("Navy Panel", "2A3150", 0.60f, 0.45f, 0f), ("Wreck Hull", "8A919E", 0.55f, 0.45f, 0f),
+        ("Wreck Dark", "3A3F4A", 0.60f, 0.55f, 0f), ("Scorch", "2A2526", 0.20f, 0.90f, 0f),
+        ("Dead Cyan", "38BDF8", 0f, 0.30f, 0.8f), ("Spark", "FFB86B", 0f, 0.20f, 4.0f),
+        ("Repair Glow", "3DDC97", 0f, 0.20f, 3.0f), ("Station Hull", "5C6475", 0.55f, 0.45f, 0f),
+        ("Station Deck", "3A4152", 0.50f, 0.70f, 0f), ("Station Navy", "1A1B3A", 0.55f, 0.55f, 0f),
+        ("Magenta Light", "DB2777", 0f, 0.30f, 2.5f),
     };
 
     public static readonly Color P1Color = Hex("3DDC6A");   // Versus Player 1: green
@@ -476,7 +486,7 @@ public static partial class OutDriftBuilder
     static readonly (string name, string hex)[] PowerCoreColours =
     {
         ("Core Shield", "A855F7"), ("Core Laser", "F472B6"), ("Core Power Shot", "FFFFFF"),
-        ("Core Fire Rate", "38BDF8"), ("Core Spread", "6E8BFF"),
+        ("Core Fire Rate", "FFD23F"), ("Core Spread", "38BDF8"),
     };
 
     // ------------------------------------------------------------ prefabs
@@ -725,9 +735,37 @@ public static partial class OutDriftBuilder
         Set(pk, "collectEffectPrefab", P("Pickup Burst"));
         Set(pk, "visual", go.transform.Find("Model"));
         go.AddComponent<CourseMover>();
-        GlowLight(go.transform, glow, 6f, 2.5f);
+        AddPickupGlow(go, glow, radius);
         SetLayer(go, "Pickup");
         return go;
+    }
+
+    /// <summary>Makes a pickup easy to see: a brighter point light plus a soft camera-facing halo, both pulsing.</summary>
+    static void AddPickupGlow(GameObject go, Color glow, float radius)
+    {
+        Light light = GlowLight(go.transform, glow, 12f, 5f);
+        var halo = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        halo.name = "Halo";
+        Object.DestroyImmediate(halo.GetComponent<Collider>());
+        halo.transform.SetParent(go.transform, false);
+        var mr = halo.GetComponent<MeshRenderer>();
+        mr.shadowCastingMode = ShadowCastingMode.Off;
+        mr.receiveShadows = false;
+        mr.sharedMaterial = HaloMaterial(glow);
+        var pg = go.AddComponent<PickupGlow>();
+        Set(pg, "halo", halo.transform);
+        Set(pg, "glowLight", light);
+        Set(pg, "haloSize", Mathf.Max(3f, radius * 2.6f));
+    }
+
+    /// <summary>One additive halo material per glow colour (soft dot from the particle material).</summary>
+    static Material HaloMaterial(Color c)
+    {
+        string name = "Halo " + ColorUtility.ToHtmlStringRGB(c);
+        if (mats.TryGetValue(name, out Material m) && m != null) return m;
+        m = new Material(mats["Particle Glow"]) { name = name };
+        m.SetColor("_BaseColor", new Color(c.r, c.g, c.b, 0.55f));
+        return mats[name] = SaveAsset(m, MatDir + "/" + name + ".mat");
     }
 
     static void BuildPickups()
@@ -735,7 +773,7 @@ public static partial class OutDriftBuilder
         SavePrefab(PickupPrefab("Crystal", "Crystal", PickupType.Crystal, 1, Sfx.CrystalPickup, 1.4f, 1.3f, Cyan), "Pickups");
         SavePrefab(PickupPrefab("Crystal Cluster", "Crystal Cluster", PickupType.Crystal, 5, Sfx.PickupChime, 2.2f, 0.9f,
                                 Lavender), "Pickups");
-        SavePrefab(PickupPrefab("Repair Kit", "Repair Kit", PickupType.Repair, 35, Sfx.PickupChime, 1.8f, 1.7f,
+        SavePrefab(PickupPrefab("Repair Kit", "Repair Kit", PickupType.Repair, 35, Sfx.PickupChime, 1.8f, 1.2f,
                                 Hex("3DDC97")), "Pickups");
         var power = new (string name, PickupType type, string core)[]
         {
@@ -745,10 +783,11 @@ public static partial class OutDriftBuilder
         };
         foreach (var e in power)
         {
-            GameObject go = PickupPrefab(e.name, "Power Pod", e.type, 1, Sfx.ShieldUp, 2.0f, 1.4f,
+            // Each power has its own model (its own icon shape); every part named "Core..." takes its colour.
+            GameObject go = PickupPrefab(e.name, e.name, e.type, 1, Sfx.ShieldUp, 2.0f, 1.1f,
                                          mats[e.core].GetColor("_BaseColor"));
-            Transform core = Find(go.transform, "Core");
-            if (core != null) core.GetComponent<MeshRenderer>().sharedMaterial = mats[e.core];
+            foreach (MeshRenderer mr in go.GetComponentsInChildren<MeshRenderer>(true))
+                if (mr.name.StartsWith("Core")) mr.sharedMaterial = mats[e.core];
             SavePrefab(go, "Pickups");
         }
     }
@@ -879,7 +918,7 @@ public static partial class OutDriftBuilder
         // Fighter
         go = Make("Enemy Fighter", "Enemies", "Enemy Fighter");
         Kinematic(go);
-        AddCol<SphereCollider>(go, true).radius = 2.6f;
+        AddCol<SphereCollider>(go, true).radius = 3.4f;   // blade wings span ~9 m
         EnemyHealth(go, 4f, 120, "Explosion Small", DeathMode.ReturnToPool);
         var ai = go.AddComponent<EnemyAI>();
         Set(ai, "type", EnemyType.Fighter);
@@ -896,7 +935,7 @@ public static partial class OutDriftBuilder
         // Kamikaze
         go = Make("Enemy Kamikaze", "Enemies", "Enemy Kamikaze");
         Kinematic(go);
-        AddCol<SphereCollider>(go, true).radius = 1.6f;
+        AddCol<SphereCollider>(go, true).radius = 1.8f;
         EnemyHealth(go, 3f, 150, "Explosion Small", DeathMode.ReturnToPool);
         var warn = new GameObject("Warning Light").AddComponent<Light>();
         warn.transform.SetParent(go.transform, false);
@@ -918,7 +957,7 @@ public static partial class OutDriftBuilder
         go = Make("Enemy Gunship", "Enemies", "Enemy Gunship");
         Kinematic(go);
         var gbox = AddCol<BoxCollider>(go, true);
-        gbox.size = new Vector3(6f, 3.6f, 11f);
+        gbox.size = new Vector3(11f, 3f, 10f);   // crescent wings + side cannon pods
         EnemyHealth(go, 18f, 500, "Explosion Large", DeathMode.ReturnToPool);
         ai = go.AddComponent<EnemyAI>();
         Set(ai, "type", EnemyType.Gunship);
@@ -941,7 +980,7 @@ public static partial class OutDriftBuilder
         var blocker = new GameObject("Hull Blocker");
         blocker.transform.SetParent(go.transform, false);
         var bc = AddCol<BoxCollider>(blocker, true);
-        bc.size = new Vector3(12f, 6f, 34f);
+        bc.size = new Vector3(30f, 5f, 37f);   // crescent hull, 1.3x model scale
         Set(blocker.AddComponent<DamageOnContact>(), "damage", 40f);
         var weak = new List<Object>();
         for (int i = 1; i <= 3; i++)
