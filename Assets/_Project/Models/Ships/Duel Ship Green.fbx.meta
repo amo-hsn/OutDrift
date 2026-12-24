@@ -87,6 +87,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Duel Ship Green Skin
+    second: {fileID: 2100000, guid: 0899aff6ed0dc38438c6257f5953a6b0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Duel Ship Orange Skin
+    second: {fileID: 2100000, guid: f24657a8e377f3d43bc45768347293d1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Enemy Glow
     second: {fileID: 2100000, guid: 6792fbc637344a74d8e721f2344db828, type: 2}
   - first:
@@ -254,6 +264,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Pink Glow
     second: {fileID: 2100000, guid: 25c1974e472a92e42a71f85a220004c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Player Ship Skin
+    second: {fileID: 2100000, guid: 49f74231ec0ecee44b279c70f9a74589, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

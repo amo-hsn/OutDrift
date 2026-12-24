@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &1005946613282044237
+--- !u!1 &4883114292248387644
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1912186785067803644}
-  - component: {fileID: 6289223397937717359}
-  - component: {fileID: 207910225958523100}
+  - component: {fileID: 2950939141973703895}
+  - component: {fileID: 3346741279841115716}
+  - component: {fileID: 7091292043015117268}
   m_Layer: 8
   m_Name: Wingman Bot
   m_TagString: Untagged
@@ -18,29 +18,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1912186785067803644
+--- !u!4 &2950939141973703895
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1005946613282044237}
+  m_GameObject: {fileID: 4883114292248387644}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5389683398102027506}
+  - {fileID: 5317597170602945723}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!54 &6289223397937717359
+--- !u!54 &3346741279841115716
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1005946613282044237}
+  m_GameObject: {fileID: 4883114292248387644}
   serializedVersion: 5
   m_Mass: 1
   m_LinearDamping: 0
@@ -61,13 +61,13 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &207910225958523100
+--- !u!114 &7091292043015117268
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1005946613282044237}
+  m_GameObject: {fileID: 4883114292248387644}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c42c2214184e66a45ad8e0f25da20439, type: 3}
@@ -81,19 +81,19 @@ MonoBehaviour:
   wingmanLifetime: 15
   wingmanOffset: {x: 4, y: 1.5, z: -1}
   followSmoothing: 6
-  shotPrefab: {fileID: 2698607801989369158, guid: b6e4d1dd3fd129a40948c0e3eb5833c3, type: 3}
-  muzzle: {fileID: 5359859379867310521}
+  shotPrefab: {fileID: 1079445120977719288, guid: b6e4d1dd3fd129a40948c0e3eb5833c3, type: 3}
+  muzzle: {fileID: 5288894712094226928}
   shotsPerSecond: 3
   shotDamage: 1
   shootRange: 120
-  explosionPrefab: {fileID: 524451266983507471, guid: 12e579a2738445e438b9ab85e54cc85b, type: 3}
---- !u!1001 &5568341415400598297
+  explosionPrefab: {fileID: 5176698616380283836, guid: 12e579a2738445e438b9ab85e54cc85b, type: 3}
+--- !u!1001 &5638892724642138960
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1912186785067803644}
+    m_TransformParent: {fileID: 2950939141973703895}
     m_Modifications:
     - target: {fileID: -8986380521322421084, guid: 05230ebe1c165724f91f438b90ad4123, type: 3}
       propertyPath: m_Layer
@@ -212,13 +212,13 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 05230ebe1c165724f91f438b90ad4123, type: 3}
---- !u!4 &5359859379867310521 stripped
+--- !u!4 &5288894712094226928 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8708639282089872736, guid: 05230ebe1c165724f91f438b90ad4123, type: 3}
-  m_PrefabInstance: {fileID: 5568341415400598297}
+  m_PrefabInstance: {fileID: 5638892724642138960}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &5389683398102027506 stripped
+--- !u!4 &5317597170602945723 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 05230ebe1c165724f91f438b90ad4123, type: 3}
-  m_PrefabInstance: {fileID: 5568341415400598297}
+  m_PrefabInstance: {fileID: 5638892724642138960}
   m_PrefabAsset: {fileID: 0}

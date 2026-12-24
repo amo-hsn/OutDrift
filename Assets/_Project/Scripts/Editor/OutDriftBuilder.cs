@@ -386,6 +386,8 @@ public static partial class OutDriftBuilder
         mats["Shot Orange"] = SaveAsset(NewUnlit("Shot Orange", Hex("FFA060"), 2f), MatDir + "/Shot Orange.mat");
         mats["Shot Power"] = SaveAsset(NewUnlit("Shot Power", Hex("FFD1EA"), 4f), MatDir + "/Shot Power.mat");
 
+        BuildShipSkins();
+
         // Skybox (panorama rendered by Tools/Blender/build_sky_v2.py).
         Texture2D sky = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Textures/Space Sky.png");
         var skyMat = new Material(Shader.Find("Skybox/Panoramic")) { name = "Space Sky" };
@@ -397,6 +399,57 @@ public static partial class OutDriftBuilder
         skyMat.SetFloat("_ImageType", 0f);
         mats["Space Sky"] = SaveAsset(skyMat, MatDir + "/Space Sky.mat");
         AssetDatabase.SaveAssets();
+    }
+
+    /// <summary>Baked "real metal" materials for the three player fighters (textures made by
+    /// Tools/Blender/build_fighter.py). The FBX material "&lt;Ship&gt; Skin" is mapped to these by name.</summary>
+    static void BuildShipSkins()
+    {
+        foreach (string ship in new[] { "Player Ship", "Duel Ship Green", "Duel Ship Orange" })
+        {
+            string dir = Root + "/Textures/Ships/" + ship;
+            Texture2D Tex(string suffix, bool srgb, bool normal = false)
+            {
+                string path = dir + " " + suffix + ".png";
+                var ti = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (ti == null) { Debug.LogWarning("OutDrift: missing ship texture " + path); return null; }
+                ti.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                ti.sRGBTexture = srgb;
+                ti.alphaSource = TextureImporterAlphaSource.FromInput;
+                ti.maxTextureSize = 2048;
+                ti.mipmapEnabled = true;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+                ti.SaveAndReimport();
+                return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            }
+            Texture2D baseMap = Tex("Base", true), metal = Tex("Metal", false), normalMap = Tex("Normal", false, true),
+                      emission = Tex("Emission", true);
+            if (baseMap == null) continue;
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = ship + " Skin" };
+            m.SetTexture("_BaseMap", baseMap);
+            m.SetColor("_BaseColor", Color.white);
+            if (metal != null)
+            {
+                m.SetTexture("_MetallicGlossMap", metal);   // R = metallic, A = smoothness
+                m.EnableKeyword("_METALLICSPECGLOSSMAP");
+                m.SetFloat("_Smoothness", 1f);
+                m.SetFloat("_SmoothnessTextureChannel", 0f);
+            }
+            if (normalMap != null)
+            {
+                m.SetTexture("_BumpMap", normalMap);
+                m.SetFloat("_BumpScale", 1f);
+                m.EnableKeyword("_NORMALMAP");
+            }
+            if (emission != null)
+            {
+                m.SetTexture("_EmissionMap", emission);
+                m.SetColor("_EmissionColor", Color.white * 1.8f);
+                m.EnableKeyword("_EMISSION");
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            }
+            mats[ship + " Skin"] = SaveAsset(m, MatDir + "/" + ship + " Skin.mat");
+        }
     }
 
     static void ImportModels()

@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &303942746086363571
+--- !u!1 &8969090966201414573
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8064119960996111577}
-  - component: {fileID: 4598346173431402619}
-  - component: {fileID: 7961987163596874142}
+  - component: {fileID: 5064168809855921429}
+  - component: {fileID: 3041775610551162109}
+  - component: {fileID: 4301320788251882897}
   m_Layer: 8
   m_Name: Cluster Bomb
   m_TagString: Untagged
@@ -18,29 +18,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8064119960996111577
+--- !u!4 &5064168809855921429
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 303942746086363571}
+  m_GameObject: {fileID: 8969090966201414573}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 992076244124725555}
+  - {fileID: 8460620567784226665}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!54 &4598346173431402619
+--- !u!54 &3041775610551162109
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 303942746086363571}
+  m_GameObject: {fileID: 8969090966201414573}
   serializedVersion: 5
   m_Mass: 1
   m_LinearDamping: 0
@@ -61,13 +61,13 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &7961987163596874142
+--- !u!114 &4301320788251882897
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 303942746086363571}
+  m_GameObject: {fileID: 8969090966201414573}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6efdfc1d991714046bb5e59dc7d66426, type: 3}
@@ -75,18 +75,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClusterBomb
   speed: 40
   fuseTime: 1
-  bombletPrefab: {fileID: 8791816096589674329, guid: 927130cddeff355498fe1482d1b9e9e6, type: 3}
+  bombletPrefab: {fileID: 8771706557168642975, guid: 927130cddeff355498fe1482d1b9e9e6, type: 3}
   bombletCount: 8
   spreadAngle: 25
   spinSpeed: 540
-  visual: {fileID: 992076244124725555}
---- !u!1001 &742576528228161240
+  visual: {fileID: 8460620567784226665}
+--- !u!1001 &8277775449746643074
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 8064119960996111577}
+    m_TransformParent: {fileID: 5064168809855921429}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: e36fb880418921543b880dec2a9d2d2c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -245,8 +245,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e36fb880418921543b880dec2a9d2d2c, type: 3}
---- !u!4 &992076244124725555 stripped
+--- !u!4 &8460620567784226665 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: e36fb880418921543b880dec2a9d2d2c, type: 3}
-  m_PrefabInstance: {fileID: 742576528228161240}
+  m_PrefabInstance: {fileID: 8277775449746643074}
   m_PrefabAsset: {fileID: 0}
