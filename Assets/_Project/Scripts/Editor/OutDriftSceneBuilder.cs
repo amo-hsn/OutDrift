@@ -68,6 +68,7 @@ public static partial class OutDriftBuilder
         var vig = postProfile.Add<Vignette>(true);
         vig.intensity.Override(0.25f);
         vig.smoothness.Override(0.45f);
+        UpgradePost(postProfile);
         foreach (VolumeComponent c in postProfile.components) AssetDatabase.AddObjectToAsset(c, postProfile);
         EditorUtility.SetDirty(postProfile);
 
@@ -130,6 +131,7 @@ public static partial class OutDriftBuilder
         RenderSettings.fogDensity = fogDensity;
         RenderSettings.fogColor = Hex("0E1122");
         RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
+        UpgradeLighting(sun, rim);
 
         var vol = new GameObject("Post Processing").AddComponent<Volume>();
         vol.isGlobal = true;
@@ -826,6 +828,7 @@ public static partial class OutDriftBuilder
         Camera cam = NewCamera("Main Camera", new Vector3(0f, 3.6f, -13f), new Vector3(0f, 0f, 30f));
         var follow = cam.gameObject.AddComponent<CameraFollow>();
         Set(follow, "target", player.transform);
+        AddAtmosphere(true, cam.transform);
 
         var wavesGo = new GameObject("Wave Director");
         wavesGo.transform.SetParent(managers, false);
@@ -1209,6 +1212,7 @@ public static partial class OutDriftBuilder
     {
         Scene s = NewScene();
         SetupLighting(0.0018f);
+        AddAtmosphere(false, null);
         Transform managers = Group("Managers");
         Managers(managers, null, ("Shot Green", 40), ("Shot Orange", 40), ("Hit Spark", 20), ("Missile", 8),
                  ("Explosion Small", 10), ("Crystal", 4));

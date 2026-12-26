@@ -17,7 +17,7 @@ Each script below lists:
 
 You normally don't wire anything by hand. **Tools > OutDrift > Build Everything** creates every material, prefab and scene with all slots filled. This reference tells you what the builder did, so you can change it, explain it, or rebuild a piece by hand.
 
-There are 50 scripts: 44 gameplay scripts and 6 editor tools. There is also one shader, `Shaders/Crystal.shader`.
+There are 55 scripts: 48 gameplay scripts and 7 editor tools. There are also two shaders: `Shaders/Crystal.shader` (crystals, with nebula reflections) and `Shaders/Weathered.shader` (procedural grime, scorch, dust, grain, panel seams, rivets and dents for metal, wrecks and rock).
 
 ---
 
@@ -324,6 +324,23 @@ In Endless Run, the keyboard and any gamepad control the ship.
 - **Attach to:** every pickup prefab root (Prefabs/Pickups). The builder adds a child quad "Halo" (additive material in the pickup's glow colour) and a child Light "Glow" (range 12, intensity 5).
 - **Inspector:** Halo = the Halo child, Glow Light = the Glow child, Halo Size about 2.6x the pickup radius, Pulse Speed 3, Pulse Amount 0.25.
 
+### SpaceDust.cs
+- **Purpose:** layered space dust. URP has no volumetric fog, so faint, camera-facing cloud sheets tinted by the nebula drift past at world speed, fading near the camera and into the fog far away. The dust thickens in Cruiser Crossing, Debris Belt and Crystal Canyon (reads `WaveDirector.CurrentLayout`).
+- **Attach to:** Atmosphere > Space Dust (EndlessRun in Lane mode, VersusArena in Shell mode, a ring around the arena).
+- **Inspector:** Cloud Material = Dust Cloud, Count 28 (34 in the arena), Thin Alpha 0.10, Thick Alpha 0.24, Near Fade 22.
+
+### LightShaft.cs
+- **Purpose:** a faint ray of starlight past the wrecked cruiser. The long side follows the sun's direction and the quad turns around it to face the camera; it fades when seen end-on.
+- **Attach to:** Wrecked Cruiser > Light Shafts > Light Shaft 1–3 (additive Light Shaft material).
+
+### ProbeRefresher.cs
+- **Purpose:** keeps a realtime reflection probe fresh without rendering it every frame: it follows the camera and re-renders every 1.5 s, one face at a time (interval 0 = once at the start).
+- **Attach to:** Atmosphere > Reflection Probe (EndlessRun follows the camera; VersusArena renders once at the arena centre).
+
+### SpeedBlur.cs
+- **Purpose:** scales URP motion blur (camera and objects) with world speed and Boost, so passing meteors and wrecks smear. The player ship stays sharp because the camera follows it; the HUD is never blurred.
+- **Attach to:** the Post Processing volume in EndlessRun. Inspector: Speed Range 20–60, intensity 0.03–0.15, Boost Extra 0.08.
+
 ### SpaceRock.cs
 - **Purpose:** a meteor with real physics. Meteors bump each other, and a ship that rams one knocks it away with a spin. A Large meteor shot apart splits into 3 Small ones. `Push()` adds drift (used by Meteor Shower).
 - **Attach to:** Meteor Small, Meteor Medium, Meteor Large.
@@ -464,6 +481,9 @@ In Endless Run, the keyboard and any gamepad control the ship.
 
 ### OutDriftUiArt.cs (part 3)
 - Draws the UI sprites in code into `Assets/_Project/UI/Generated`: Menu Rail (the full-height main-menu column with stepped rails), Panel Frame, Button Frame, Button Selected, Glow Line, Grid, Streak and Soft Dot. It also creates the TextMesh Pro assets for Orbitron (titles, buttons) and Rajdhani (labels).
+
+### OutDriftVisuals.cs (part 4)
+- The visual upgrade, applied by Build Everything: Weathered materials (presets for rock, stone, enemy armour, clean metal, wrecks and scorch), clear coat on the three player ship skins (Complex Lit), soft shadows and ambient occlusion on both render pipelines (the browser build uses the Mobile one), low warm starlight with a cool nebula fill, bloom threshold 1.1, motion blur, brighter sky exposure, space dust, light shafts and reflection probes. Set `VisualUpgrade = false` to build the original look.
 
 ### OutDriftSceneBuilder.cs (part 2)
 - Builds the MainMenu, EndlessRun and VersusArena scenes: lighting, skybox, fog, post-processing, every menu, the HUD and the story screen. It also fills the build settings.

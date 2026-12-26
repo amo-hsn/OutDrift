@@ -3,7 +3,8 @@
 // PURPOSE: The look of every crystal: cyan at the base fading through pale
 //          blue-white to violet at the tip (along the shard's own length),
 //          a bright rim where the edge turns away from the camera, simple
-//          sun lighting and a soft glow so bloom picks it up.
+//          sun lighting, a sharp reflection of the nebula and nearby flashes
+//          (from the reflection probe) and a soft glow so bloom picks it up.
 // USED BY: the Crystal Glass material (Crystal, Crystal Cluster, Crystal Rock,
 //          and the crystals growing on medium and large meteors).
 // URP only (Universal Render Pipeline).
@@ -74,6 +75,9 @@ Shader "OutDrift/Crystal"
                 half3 ambient = SampleSH(n) * 0.6;
                 half rim = pow(1.0 - saturate(dot(n, viewDir)), _RimPower);
                 half3 c = col * (diffuse * sun.color + ambient) + col * _Glow + _RimColor.rgb * rim * 0.8;
+                // Glassy facets: mirror the surroundings, strongest at grazing angles.
+                half3 env = GlossyEnvironmentReflection(reflect(-viewDir, n), i.positionWS, 0.06h, 1.0h);
+                c += env * (0.25 + rim * 0.75);
                 c = MixFog(c, i.fog);
                 return half4(c, 1);
             }

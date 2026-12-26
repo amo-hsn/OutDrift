@@ -29,6 +29,10 @@ using UnityEngine;
 // =============================================================
 public class WaveDirector : MonoBehaviour
 {
+    /// <summary>The set piece being flown through right now (0 Cruiser Crossing ... 6 Crystal Canyon), or -1.
+    /// SpaceDust reads it to thicken the dust in the debris and ruin zones.</summary>
+    public static int CurrentLayout { get; private set; } = -1;
+
     [Header("Player")]
     [SerializeField] private EndlessShipController player;
 
@@ -397,10 +401,12 @@ public class WaveDirector : MonoBehaviour
             yield return null;
         }
         InLayout = false;
+        CurrentLayout = -1;
     }
 
     float BuildLayout(int id)
     {
+        CurrentLayout = id;
         float z = spawnZ, cy = BoxY;
         switch (id)
         {

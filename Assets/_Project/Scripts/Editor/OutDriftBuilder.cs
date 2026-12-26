@@ -65,7 +65,7 @@ public static partial class OutDriftBuilder
         ("Dead Cyan", "38BDF8", 0f, 0.30f, 0.8f), ("Spark", "FFB86B", 0f, 0.20f, 4.0f),
         ("Repair Glow", "3DDC97", 0f, 0.20f, 3.0f), ("Station Hull", "5C6475", 0.55f, 0.45f, 0f),
         ("Station Deck", "3A4152", 0.50f, 0.70f, 0f), ("Station Navy", "1A1B3A", 0.55f, 0.55f, 0f),
-        ("Magenta Light", "DB2777", 0f, 0.30f, 2.5f),
+        ("Magenta Light", "DB2777", 0f, 0.30f, 2.5f), ("Faction Glass", "1A1426", 0.10f, 0.05f, 0f),
     };
 
     public static readonly Color P1Color = Hex("3DDC6A");   // Versus Player 1: green
@@ -349,9 +349,12 @@ public static partial class OutDriftBuilder
     static void BuildMaterials()
     {
         EnsureFolder(MatDir);
+        ConfigurePipelines();
         foreach (var e in Palette)
         {
-            Material m = NewLit(e.name, Hex(e.hex), e.metal, 1f - e.rough, e.emit);
+            Material m = (e.emit <= 0f ? WeatheredMaterial(e.name, Hex(e.hex), e.metal) : null)
+                         ?? NewLit(e.name, Hex(e.hex), e.metal, 1f - e.rough, e.emit);
+            PolishMaterial(e.name, m);
             mats[e.name] = SaveAsset(m, MatDir + "/" + e.name + ".mat");
         }
 
@@ -379,6 +382,7 @@ public static partial class OutDriftBuilder
         mats["Particle Smoke"] = SaveAsset(smoke, MatDir + "/Particle Smoke.mat");
 
         var crystal = new Material(Shader.Find("OutDrift/Crystal")) { name = "Crystal Glass" };
+        if (VisualUpgrade) crystal.SetFloat("_Glow", 1.2f);   // facets bloom above the 1.1 threshold
         mats["Crystal Glass"] = SaveAsset(crystal, MatDir + "/Crystal Glass.mat");
         foreach (var (name, hex) in PowerCoreColours)
             mats[name] = SaveAsset(NewLit(name, Hex(hex), 0f, 0.8f, 3f), MatDir + "/" + name + ".mat");
@@ -392,7 +396,8 @@ public static partial class OutDriftBuilder
         Texture2D sky = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Textures/Space Sky.png");
         var skyMat = new Material(Shader.Find("Skybox/Panoramic")) { name = "Space Sky" };
         skyMat.SetTexture("_MainTex", sky);
-        skyMat.SetFloat("_Exposure", 1.0f);
+        // The upgrade's higher bloom threshold no longer lifts the nebula, so the sky gets more exposure.
+        skyMat.SetFloat("_Exposure", VisualUpgrade ? 1.45f : 1.0f);
         skyMat.SetFloat("_Rotation", SkyRotation);
         skyMat.SetColor("_Tint", new Color(0.5f, 0.5f, 0.5f));
         skyMat.SetFloat("_Mapping", 1f);
@@ -425,7 +430,7 @@ public static partial class OutDriftBuilder
             Texture2D baseMap = Tex("Base", true), metal = Tex("Metal", false), normalMap = Tex("Normal", false, true),
                       emission = Tex("Emission", true);
             if (baseMap == null) continue;
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = ship + " Skin" };
+            var m = ShipSkinMaterial(ship);
             m.SetTexture("_BaseMap", baseMap);
             m.SetColor("_BaseColor", Color.white);
             if (metal != null)
@@ -1132,6 +1137,7 @@ public static partial class OutDriftBuilder
     static void BuildObstacles()
     {
         GameObject go = Obstacle("Wrecked Cruiser", 30f);
+        AddLightShafts(go);
         BoxesOn(go, "Hull ", "Belly ", "Deck ", "Bridge ", "Rib ", "Torn Plate ");
         SetLayer(go, "Obstacle");
         SavePrefab(go, "Obstacles");

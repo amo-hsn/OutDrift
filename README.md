@@ -21,8 +21,9 @@
 - **Physics meteors** that collide with the ship and with each other, and split apart when shot.
 - **Sci-fi menu and "transmission" story intro:** glowing frames, the Orbitron and Rajdhani fonts, a typing animation with a glowing cursor and live sound-wave bars. In-game there is a crosshair that shows where shots land and a minimal four-corner HUD.
 - **Story-driven soundtrack.** Every track shares one 4-note "signal" motif, the beacon the old war machines still broadcast: a distant bell in the menu, a faint beacon under the story static, the lead hook in the run, a harsh brass broadcast from Flagship 2187, and a call-and-response between the two players in the duel. Stings mark wave starts, boss kills, round wins and game over.
+- **Weathered, lit like real metal and rock.** A custom shader adds grime, scorch and dust patches, fine grain, panel seams, rivets and dents to every hull, wreck and meteor, with smoothness that follows the dirt. Low starlight with soft shadows, ambient occlusion, reflection probes, bloom on glowing parts only, ACES tone mapping, layered space dust and speed-scaled motion blur.
 - **Procedural art pipeline.** Every 3D model and the nebula skybox are generated from Python scripts (Blender 5.3). Everything in Unity (materials, prefabs, scenes, UI) is built by one editor command.
-- **Clean, documented code.** 44 gameplay scripts, each with a header that says what it does and which objects it attaches to. Object pooling, event-driven systems, ScriptableObject data and the new Input System.
+- **Clean, documented code.** 48 gameplay scripts, each with a header that says what it does and which objects it attaches to. Object pooling, event-driven systems, ScriptableObject data and the new Input System.
 
 | Endless Run | Boss fight |
 |---|---|
@@ -136,10 +137,10 @@ Assets/_Project/
   Scripts/       Core, Combat, Player, Enemies, World, Managers, UI, Versus, Abilities, Data, Editor
   Prefabs/       generated: ships, enemies, obstacles, meteors, pickups, effects
   Models/        FBX exported from the Blender scripts
-  Shaders/       Crystal.shader (URP)
+  Shaders/       Crystal.shader, Weathered.shader (URP)
   UI/            generated menu rail, button frames, grid and streak sprites
   Fonts/         Orbitron, Rajdhani (+ OFL licences) and their TextMesh Pro assets
-  Textures/      Space Sky.png (4096×2048 panorama)
+  Textures/      Space Sky.png (4096×2048 panorama), baked ship textures, generated dust and light shaft textures
   Audio/         SFX, music, ambience
 Tools/
   Blender/       model, skybox and concept-render scripts (+ Previews/ concept art)
